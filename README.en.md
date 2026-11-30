@@ -27,11 +27,17 @@ Add a home-screen shortcut, use it, and ask its own Bot for changes as you go.</
 
 <p align="center"><sub>Screenshots from an Android emulator with the English interface (DeepSeek V4.1 Flash); the train app and photo album screens are illustrations.</sub></p>
 
-> **Current version: 1.0.12, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and now the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
+> **Current version: 1.0.13, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
 
 ---
 
-## Recent update 1.0.12: The whole phone
+## Recent update 1.0.13: Its home page
+
+Tap its face or name at the top of a chat to open its home: models, the three permissions that matter most, the apps it made, routines, memory, skills and the virtual machine, all on one page, with **Turn on** right next to anything that's off. Memory shows as the files it wrote. A version is saved after each chat, labelled with the words you said; open one to see which lines changed, and undo it if it's wrong. Settings now holds only app things: appearance, backup, logs.
+
+[Full release notes](docs/releases/1.0.13.md) · [Download 1.0.13](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.13)
+
+### 1.0.12: The whole phone
 
 - **Scripts against Android's API, written on the spot.** Momoding embeds Rhino. When there's no ready-made command, it writes a few lines of JavaScript and runs them inside Momoding, calling Android's API directly: the torch, volume, media, Bluetooth, sensors, notifications, links into other apps. Scripts that worked are kept and reused. A script that would send a text, place a call or delete or change your data stops and asks first.
 - **System access without Shizuku or a computer.** The phone pairs with itself over wireless debugging and Momoding gets the same shell rights as adb: change settings, manage apps, grant permissions. It then stays running even with wireless debugging off, and on most phones comes back by itself after a restart. Android 11 or later.
@@ -39,9 +45,9 @@ Add a home-screen shortcut, use it, and ask its own Bot for changes as you go.</
 - **Permissions when needed.** When a job needs the calendar, location and so on, a card appears in the chat. It switches the permission on in place where it can, otherwise opens the right system page, then carries on when you're back.
 - **Another route when blocked.** If Android or the phone maker refuses one way, it tries a script, a command or the screen before asking you.
 
-**Turning on advanced access:** Settings → Phone capabilities → Advanced access, then in Developer options turn on **Wireless debugging**, tap **Pair device with pairing code** and type the 6-digit code into Momoding's notification. If you used Shizuku before, pair once here. On Xiaomi / Redmi, also turn on "USB debugging (Security settings)" to let it grant permissions to apps; the hidden screen and everything else work without it.
+**Turning on advanced access:** tap its face to open its home → Permissions → Advanced access, then in Developer options turn on **Wireless debugging**, tap **Pair device with pairing code** and type the 6-digit code into Momoding's notification. If you used Shizuku before, pair once here. On Xiaomi / Redmi, also turn on "USB debugging (Security settings)" to let it grant permissions to apps; the hidden screen and everything else work without it.
 
-[Full release notes](docs/releases/1.0.12.md) · [Download 1.0.12](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.12)
+[Full release notes](docs/releases/1.0.12.md)
 
 ### 1.0.11: Memory system
 
@@ -138,7 +144,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 
 **You stay in charge:**
 
-- **It asks first.** Touching files on your phone, messaging other people and paying all show an approval card; work inside its own sandbox doesn't. "Always allow" turns your answer into a rule, which you can remove under Settings → Ask first → Allow rules.
+- **It asks first.** Touching files on your phone, messaging other people and paying all show an approval card; work inside its own sandbox doesn't. "Always allow" turns your answer into a rule, which you can remove under its home → Other permissions and asking first → Allow rules.
 - **See every step.** The "Did N steps" line above each reply opens the exact steps it took.
 - **Permissions asked in context.** When it needs your calendar, location or Accessibility, a card in the chat explains why. Once you grant the permission, it picks up where it left off.
 
@@ -155,9 +161,9 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 1. You need **Android 8.0 or newer**. Download the latest `.apk` from [Releases](https://github.com/1zhangyy1/momoding/releases/latest) and allow your browser to install apps.
 2. Open Momoding, pick a model provider and paste your API key. The first-run presets are DeepSeek, Kimi, Qwen, Zhipu GLM, Doubao and SiliconFlow. OpenRouter, OpenAI, Claude, Gemini and others also work. Picking a provider sets up both a chat model and a vision model.
 3. Type your first request, or tap one of the examples on the empty chat.
-4. To let it change settings, manage apps and work on the hidden screen: Settings → Phone capabilities → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
+4. To let it change settings, manage apps and work on the hidden screen: tap its face at the top of a chat → Permissions → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
 
-> **Updating to 1.0.12:** Official versions 1.0.1–1.0.11 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
+> **Updating to 1.0.13:** Official versions 1.0.1–1.0.12 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
 
 ## Build from source
 
