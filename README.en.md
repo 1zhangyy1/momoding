@@ -27,15 +27,21 @@ Add a home-screen shortcut, use it, and ask its own Bot for changes as you go.</
 
 <p align="center"><sub>Screenshots from an Android emulator with the English interface (DeepSeek V4.1 Flash); the train app and photo album screens are illustrations.</sub></p>
 
-> **Current version: 1.0.13, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
+> **Current version: 1.0.14, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
 
 ---
 
-## Recent update 1.0.13: Its home page
+## Recent update 1.0.14: It texts you
+
+It now talks to you in messages, one at a time: a few lines each, two messages when it has two things to say, a long explanation as several short ones. On a job with several steps it first tells you what it's doing, then the result; its thinking along the way stays out of the reply and shows under the "Did N steps" line above the reply. A routine with nothing to say sends nothing and doesn't notify you.
+
+[Full release notes](docs/releases/1.0.14.md) · [Download 1.0.14](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.14)
+
+### 1.0.13: Its home page
 
 Tap its face or name at the top of a chat to open its home: models, the three permissions that matter most, the apps it made, routines, memory, skills and the virtual machine, all on one page, with **Turn on** right next to anything that's off. Memory shows as the files it wrote. A version is saved after each chat, labelled with the words you said; open one to see which lines changed, and undo it if it's wrong. Settings now holds only app things: appearance, backup, logs.
 
-[Full release notes](docs/releases/1.0.13.md) · [Download 1.0.13](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.13)
+[Full release notes](docs/releases/1.0.13.md)
 
 ### 1.0.12: The whole phone
 
@@ -163,7 +169,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 3. Type your first request, or tap one of the examples on the empty chat.
 4. To let it change settings, manage apps and work on the hidden screen: tap its face at the top of a chat → Permissions → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
 
-> **Updating to 1.0.13:** Official versions 1.0.1–1.0.12 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
+> **Updating to 1.0.14:** Official versions 1.0.1–1.0.13 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
 
 ## Build from source
 
