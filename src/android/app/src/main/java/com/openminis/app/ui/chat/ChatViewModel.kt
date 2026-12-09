@@ -8835,7 +8835,8 @@ class ChatViewModel(
                 if (!historyCleared) runCatching {
                     app.momoding.task.TaskEngine.turnFinished(
                         context, activeSessionId, taskAtStart,
-                        app.momoding.task.TaskCompletion.fromHistory(isHelper, previousTail, agentHistory.lastOrNull(), error),
+                        app.momoding.task.TaskCompletion.fromHistory(isHelper, previousTail, agentHistory.lastOrNull(), error,
+                            sent = app.momoding.chat.Say.lastSent(agentHistory)),
                         hasFollowUp = retrying || app.momoding.task.Inbox.unread(context, activeSessionId).isNotEmpty(),
                     )
                 }.onFailure { AppLogger.warning(TAG, "task closeout: ${it.message}") }
@@ -8933,6 +8934,7 @@ class ChatViewModel(
         // toolInputMap)` continues to slice only the current turn's blocks
         // (turnStartBlockIndex is captured at iteration start to 0 after reset).
         var assistantId = "assistant_${System.currentTimeMillis()}"
+        // momoding (调研/M64): the step just taken only sent messages; words with no step after them close the turn
         // [T-android-concurrent-tools] Synchronized because the tool-dispatch
         // loop now runs its calls concurrently on Dispatchers.IO, and each of
         // them updates ITS OWN element here (located by tool_use id, set by
@@ -10514,11 +10516,18 @@ class ChatViewModel(
             // Accumulate text across turns
             accumulatedText += turnText
 
+            // momoding (调研/M64): a turn the app started that ends having sent nothing kept quiet:
+            // marked, so the chat draws nothing and nobody is notified
+            val keptQuiet = toolCalls.isEmpty() && helperConfig == null && allToolBlocks.none { it.isSend() } &&
+                !app.momoding.chat.Say.answering(agentHistory)
+            if (keptQuiet) allToolBlocks.add(AssistantBlock(id = "quiet_${System.nanoTime()}", kind = "text", content = app.momoding.chat.Quiet.MARK))
+
             // Build assistant contentParts for history
             val assistantParts = mutableListOf<AgentContentPart>()
             if (turnText.isNotEmpty()) {
                 assistantParts.add(AgentContentPart.Text(turnText))
             }
+            if (keptQuiet) assistantParts.add(AgentContentPart.Text(app.momoding.chat.Quiet.MARK))
             for ((id, name, args) in toolCalls) {
                 // [T-android-gemini3-thoughtsig / #179] Attach the captured Gemini
                 // 3.x signature so it round-trips through persistence and replay.
@@ -11172,13 +11181,11 @@ class ChatViewModel(
                 // through to normal next-turn dispatch so the queue doesn't
                 // pin the loop indefinitely.
             }
-            // momoding: the step only handed work on: the turn is done (调研/M50 T1). The task's line
-            // already tells the person who is on it; no further call just to say so. The result
-            // comes back on its own.
-            if (helperConfig == null && handedOnOnly(resultParts) &&
-                app.momoding.apps.MoApps.ofSession(context, activeSessionId) == null
-            ) {
-                AppLogger.info(TAG_STREAM, "runAgentLoop turn=$turn work handed on → end")
+            // momoding: a step that only sent messages and handed work on ends the turn (调研/M50 T1,
+            // M64): the reply is out and the task's line tells who is on it; no further call just to
+            // stop. A hand's result comes back on its own.
+            if (helperConfig == null && stepEndsTurn(resultParts)) {
+                AppLogger.info(TAG_STREAM, "runAgentLoop turn=$turn replied / handed on → end")
                 withContext(Dispatchers.Main) { updateAssistantMessage(assistantId, accumulatedText, false, allToolBlocks) }
                 loopExitedNormally = true
                 break
@@ -11288,6 +11295,7 @@ class ChatViewModel(
         val toolTitle = try { JSONObject(argsJson).optString("tool_title", name) } catch (_: Exception) { name }
 
         return when (name) {
+            app.momoding.chat.Say.NAME -> ToolExecutionResult(app.momoding.chat.Say.SENT, true) // momoding: the bubble is the call itself
             FileReadTool.NAME -> {
                 val result = FileReadTool.execute(argsJson, fsSessionId, context)
                 // Record skill usage when SKILL.md under /var/minis/skills/<id>/ is read.
@@ -12359,10 +12367,13 @@ class ChatViewModel(
      * used by any role.
      */
     /** momoding: every result of this step says its work went to another hand (TaskEngine.HANDED_ON). */
-    private fun handedOnOnly(parts: List<AgentContentPart>): Boolean =
-        parts.isNotEmpty() && parts.all {
-            it is AgentContentPart.ToolResult && !it.isError && HANDED_ON_FIELD.containsMatchIn(it.content)
-        }
+    /** Every result is a sent message or work handed on (in a Momoding App's own chat nothing is handed on: work goes on there). */
+    private fun stepEndsTurn(parts: List<AgentContentPart>): Boolean {
+        if (parts.isEmpty() || parts.any { it !is AgentContentPart.ToolResult }) return false
+        val handed = parts.filterIsInstance<AgentContentPart.ToolResult>().filter { it.name != app.momoding.chat.Say.NAME }
+        return handed.all { !it.isError && HANDED_ON_FIELD.containsMatchIn(it.content) } &&
+            (handed.isEmpty() || app.momoding.apps.MoApps.ofSession(context, activeSessionId) == null)
+    }
 
     private val HANDED_ON_FIELD = Regex("\"${app.momoding.task.TaskEngine.HANDED_ON}\"\\s*:\\s*true")
 
@@ -12422,7 +12433,8 @@ class ChatViewModel(
             app.momoding.memory.MemoryGit.afterTurn(context, sid, _messages.value.lastOrNull { it.role == "user" }?.content?.let(::personsWords))
         }
         val last = _messages.value.lastOrNull { it.role == "assistant" }
-        val saidIt = last?.toolBlocks?.any { it.kind == "text" && it.content.contains("```momoding-remember") } == true ||
+        val saidIt = last?.toolBlocks?.any { (it.kind == "text" && it.content.contains("```momoding-remember")) ||
+            (it.isSend() && it.toolArgs.contains("```momoding-remember")) } == true ||
             last?.content?.contains("```momoding-remember") == true
         if (added.isNotEmpty() && !saidIt) {
             val at = (last?.completedAt ?: System.currentTimeMillis()) - 1

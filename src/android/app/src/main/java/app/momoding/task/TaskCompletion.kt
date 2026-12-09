@@ -6,12 +6,12 @@ import com.openminis.app.data.model.LLMMessage
 /** What a completed tool loop proves when its hand did not explicitly report. */
 data class TaskCompletion(val done: Boolean, val words: String) {
     companion object {
-        fun fromHistory(helper: Boolean, previousTail: LLMMessage?, tail: LLMMessage?, error: String?): TaskCompletion {
+        fun fromHistory(helper: Boolean, previousTail: LLMMessage?, tail: LLMMessage?, error: String?, sent: String? = null): TaskCompletion {
             val finalText = tail?.takeIf {
                 it !== previousTail && it.role == LLMMessage.Role.ASSISTANT &&
                     it.contentParts.none { part -> part is AgentContentPart.ToolUse }
             }?.content
-            return afterTurn(helper, finalText, error)
+            return afterTurn(helper, finalText ?: sent, error)
         }
 
         fun afterTurn(helper: Boolean, finalText: String?, error: String?): TaskCompletion {

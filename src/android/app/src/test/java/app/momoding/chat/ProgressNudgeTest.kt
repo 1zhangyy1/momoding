@@ -10,12 +10,17 @@ import org.junit.Test
 
 class ProgressNudgeTest {
     private fun person(text: String) = LLMMessage(LLMMessage.Role.USER, text, contentParts = listOf(AgentContentPart.Text(text)))
-    private fun step(i: Int, said: String = "") = listOf(
-        LLMMessage(LLMMessage.Role.ASSISTANT, said, contentParts = listOfNotNull(
-            said.takeIf { it.isNotEmpty() }?.let { AgentContentPart.Text(it) },
+    /** One step; with [said], a message sent in the same step. Plain text is working out, not a word to them. */
+    private fun step(i: Int, said: String = "", thought: String = "") = listOf(
+        LLMMessage(LLMMessage.Role.ASSISTANT, thought, contentParts = listOfNotNull(
+            thought.takeIf { it.isNotEmpty() }?.let { AgentContentPart.Text(it) },
+            said.takeIf { it.isNotEmpty() }?.let { AgentContentPart.ToolUse("s$i", Say.NAME, JSONObject().put("text", it)) },
             AgentContentPart.ToolUse("t$i", "shell_execute", JSONObject()),
         )),
-        LLMMessage(LLMMessage.Role.USER, "", contentParts = listOf(AgentContentPart.ToolResult("t$i", "shell_execute", "out $i"))),
+        LLMMessage(LLMMessage.Role.USER, "", contentParts = listOfNotNull(
+            said.takeIf { it.isNotEmpty() }?.let { AgentContentPart.ToolResult("s$i", Say.NAME, Say.SENT) },
+            AgentContentPart.ToolResult("t$i", "shell_execute", "out $i"),
+        )),
     )
 
     @Test fun eightQuietStepsMakeANoteDue() {
@@ -33,13 +38,13 @@ class ProgressNudgeTest {
     }
 
     @Test fun aPersonWaitingInSilenceHearsFirst() {
-        val h = listOf(person("查周六京沪最早的高铁")) + (1..4).flatMap { step(it) }
+        val h = listOf(person("查周六京沪最早的高铁")) + (1..2).flatMap { step(it, thought = "I'll check the trains.") }
         assertEquals(ProgressNudge.OPENING_TEXT, ProgressNudge.note(h))
         val told = listOf(person("查周六京沪最早的高铁")) + step(1, "在查") + (2..4).flatMap { step(it) }
         assertEquals(null, ProgressNudge.note(told))
     }
 
     @Test fun shortJobsAreLeftAlone() {
-        assertFalse(ProgressNudge.due(listOf(person("几点了")) + (1..3).flatMap { step(it) }))
+        assertFalse(ProgressNudge.due(listOf(person("几点了")) + step(1)))
     }
 }

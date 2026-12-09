@@ -639,13 +639,8 @@ internal fun streamingOverlaySubset(
 /** How the sub agents of 1.0.x reported back into the chat; such rows stay in old histories, unshown. */
 private const val OLD_AGENT_REPORT = "<agent_callback"
 
-internal fun ChatMessage.rendersAsUserBubble(): Boolean {
-    if (role != "user") return false
-    if (com.openminis.app.scheduled.ScheduledTaskMarker.parse(content) != null) return false
-    if (content.startsWith(OLD_AGENT_REPORT)) return false
-    if (content.startsWith(app.momoding.task.TaskEngine.REPORT_CUE)) return false // momoding: a hand's report
-    return true
-}
+internal fun ChatMessage.rendersAsUserBubble(): Boolean =
+    role == "user" && app.momoding.chat.Say.fromPerson(content) // momoding: one rule with the loop's (调研/M64)
 
 internal fun buildFlatChatItems(
     messages: List<ChatMessage>,
@@ -691,7 +686,7 @@ internal fun buildFlatChatItems(
     fun turnHasSteps(lastIdx: Int): Boolean {
         var i = lastIdx
         while (i >= 0 && turnLast[i] == lastIdx) {
-            if (messages[i].toolBlocks.any { it.kind == "tool_use" }) return true
+            if (messages[i].toolBlocks.any { it.isStep() }) return true
             i--
         }
         return false
@@ -826,14 +821,14 @@ internal fun buildFlatChatItems(
                 // still running: the same line, live — what it is doing now (it folds into the summary)
                 out.add(dedupe(FlatChatItem.MomodingStepsToggle(messages[last].id, expanded = false, live = true)))
             } else if (last >= 0 && turnHasSteps(last)) {
-                val blocks = (idx..last).flatMap { messages[it].toolBlocks }.filter { it.kind == "tool_use" }
+                val blocks = (idx..last).flatMap { messages[it].toolBlocks }.filter { it.isStep() }
                 val started = messages.getOrNull(idx - 1)?.sentAt ?: blocks.minOfOrNull { it.startTimeMs }?.takeIf { it > 0 }
                 val seconds = ((messages[last].completedAt ?: 0L) - (started ?: 0L)).takeIf { started != null && it > 0 }?.div(1000)?.toInt() ?: 0
                 out.add(dedupe(FlatChatItem.MomodingStepsToggle(messages[last].id, expanded = messages[last].id in expandedTurns, steps = blocks.size, seconds = seconds)))
             }
         }
         if (!showSteps && !isSystem && stepsOnlyTurn(message)) continue // momoding
-        if (message.role == "assistant" && !message.isStreaming && app.momoding.chat.Quiet.chose(message.content)) continue // momoding: it chose to say nothing
+        if (message.role == "assistant" && !message.isStreaming && (app.momoding.chat.Quiet.chose(message.content) || message.keptQuiet())) continue // momoding: it chose to say nothing
         val joinedMarkdown = run {
             val parts = message.toolBlocks
                 .filter { it.kind == "text" && it.content.isNotEmpty() }
@@ -862,7 +857,7 @@ internal fun buildFlatChatItems(
         }
 
         val blocks = message.toolBlocks
-        val toolPillBlocks = blocks.filter { it.kind == "tool_use" }
+        val toolPillBlocks = blocks.filter { it.isStep() }
         val lastThinkingId = blocks.lastOrNull { it.kind == "thinking" }?.id
         // [T-android-thinking-auto-collapse] Id of the last block of ANY
         // kind — used to flip the trailing thinking block's auto-collapse
@@ -873,7 +868,11 @@ internal fun buildFlatChatItems(
         val hasAnyTextBlock = lastTextIdx >= 0
         // Only the last cancelled tool_use in the message gets the Retry button —
         // retryLast() re-runs the whole turn, so one button is enough.
-        val lastCancelledToolId = blocks.lastOrNull { it.kind == "tool_use" && it.toolStatus == ToolBlockStatus.CANCELLED }?.id
+        val lastCancelledToolId = blocks.lastOrNull { it.isStep() && it.toolStatus == ToolBlockStatus.CANCELLED }?.id
+        // momoding (调研/M64): a reply that sent messages shows those, one bubble each; what it wrote
+        // besides is its own working out, there only with the steps
+        val spoke = blocks.any { it.isSend() }
+        val lastSentId = blocks.lastOrNull { it.isSend() && app.momoding.chat.Say.text(it.toolArgs) != null }?.id
 
         // momoding: with steps hidden, the tool calls fold away but what the Bot says between them
         // stays — what it is on, what it found so far, a slow step coming (Instinct's milestone
@@ -882,7 +881,16 @@ internal fun buildFlatChatItems(
         val personSaid = (idx - 1 downTo 0).asSequence().map { messages[it] }.firstOrNull { it.rendersAsUserBubble() }?.content
         blocks.forEachIndexed { index, block ->
             when (block.kind) {
-                "text" -> {
+                "text" -> if (spoke) {
+                    if (showSteps && block.content.isNotBlank()) out.add(dedupe(FlatChatItem.AssistantThinking(
+                        messageId = message.id,
+                        block = block.copy(kind = "thinking"),
+                        isLast = false,
+                        messageIsStreaming = message.isStreaming,
+                        messageThinkingLevel = com.openminis.app.data.model.ThinkingLevel.LOW,
+                        isLastBlockOverall = block.id == lastBlockId,
+                    )))
+                } else {
                     val selfTalk = (index + 1 until blocks.size).any { blocks[it].kind == "tool_use" } &&
                         app.momoding.chat.Narration.selfTalk(block.content, personSaid)
                     if (block.content.isNotEmpty() && !selfTalk) {
@@ -965,8 +973,8 @@ internal fun buildFlatChatItems(
                         // subsequent user turn pushed this assistant turn
                         // into history. Until then, the same key set the
                         // user was scrolled into stays valid.
-                        // momoding: one bubble per paragraph the model wrote, the same while
-                        // streaming and afterwards (app.momoding.ui.chat.BubbleSplit)
+                        // momoding: a reply that sent nothing (older chats, or a model that forgot):
+                        // one bubble per paragraph it wrote (app.momoding.ui.chat.BubbleSplit)
                         val fragments = app.momoding.ui.chat.BubbleSplit.group(rawFragments)
                         if (fragments.isEmpty()) {
                             // Defensive: if the splitter returns nothing for
@@ -1011,7 +1019,22 @@ internal fun buildFlatChatItems(
                     messageId = message.id,
                     block = block,
                 )))
-                else -> {
+                else -> if (block.isSend()) {
+                    val said = app.momoding.chat.Say.text(block.toolArgs)
+                    val pieces = said?.let(app.momoding.chat.Say::pieces).orEmpty()
+                    pieces.forEachIndexed { i, raw ->
+                        out.add(dedupe(FlatChatItem.AssistantMarkdownBlock(
+                            messageId = message.id,
+                            parentBlockId = block.id,
+                            rawText = raw,
+                            blockIndex = i,
+                            isLastBlockOfMessage = block.id == lastSentId && i == pieces.lastIndex,
+                            messageIsStreaming = false,
+                            messageMarkdown = said.orEmpty(),
+                            sourceMessageId = message.blockSourceIds[block.id] ?: message.sourceDbIds.singleOrNull(),
+                        )))
+                    }
+                } else {
                     tasksHandedOn(block).forEach { out.add(dedupe(FlatChatItem.MomodingTask(message.id, block.id, it))) }
                     if (showSteps) out.add(dedupe(FlatChatItem.AssistantToolUse( // momoding: a step
                         messageId = message.id,
@@ -1046,8 +1069,9 @@ internal fun buildFlatChatItems(
             when (it.kind) {
                 "info" -> false
                 "thinking" -> showSteps && (message.thinkingLevel?.isEnabled ?: true) // momoding: hidden steps keep the typing dots
-                "text" -> it.content.isNotEmpty()
-                else -> showSteps // tool_use pills render immediately — when steps are shown (momoding)
+                "text" -> it.content.isNotEmpty() && !spoke
+                else -> if (it.isSend()) app.momoding.chat.Say.text(it.toolArgs) != null
+                    else showSteps // tool_use pills render immediately — when steps are shown (momoding)
             }
         }
         // momoding: with the steps hidden the live status line opening the turn says it is working
@@ -1111,10 +1135,20 @@ private fun previousTime(messages: List<ChatMessage>, idx: Int): Long? {
 /** momoding (from nanoMuse): an assistant turn that is only steps — no words, no error, nothing handed over — has nothing to show with steps hidden. */
 private fun stepsOnlyTurn(m: ChatMessage): Boolean =
     m.role == "assistant" && !m.isStreaming && m.error == null && m.content.isEmpty() &&
-        m.toolBlocks.none { tasksHandedOn(it).isNotEmpty() } &&
+        m.toolBlocks.none { tasksHandedOn(it).isNotEmpty() || it.isSend() } &&
         m.toolBlocks.isNotEmpty() && m.toolBlocks.all {
             it.kind == "tool_use" || it.kind == "thinking" || it.kind == "info" || (it.kind == "text" && it.content.isEmpty())
         }
+
+/** momoding (调研/M64): a message the chat's voice sent, drawn as a bubble. */
+internal fun AssistantBlock.isSend(): Boolean = kind == "tool_use" && toolName == app.momoding.chat.Say.NAME
+
+/** momoding: a step taken (a tool used), shown only with the steps. */
+internal fun AssistantBlock.isStep(): Boolean = kind == "tool_use" && toolName != app.momoding.chat.Say.NAME
+
+/** momoding: a turn the app started that sent nothing: it kept quiet (marked by the loop, [app.momoding.chat.Quiet.MARK]). */
+private fun ChatMessage.keptQuiet(): Boolean =
+    toolBlocks.none { it.isSend() } && toolBlocks.any { it.kind == "text" && app.momoding.chat.Quiet.chose(it.content) }
 
 /** momoding: the tasks a step handed on (`momoding-task new`, `momoding-app new`), from its JSON result. */
 internal fun tasksHandedOn(block: AssistantBlock): List<String> {

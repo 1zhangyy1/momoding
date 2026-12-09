@@ -7,6 +7,8 @@ Each case runs in a fresh chat through the debug RPC and reports, per case:
   calls  model calls in the main chat for this turn (one per assistant message)
   in/out input and output tokens over those calls (output includes hidden reasoning)
   fixed  the fixed part of one request (instructions + tools), estimated tokens
+  bub    chat bubbles the person saw this turn; long = characters in the longest; avg = average
+  owed   1 when the turn ended with words that were never sent (shown by the app's fallback)
 For a case that hands work to a helper it also waits for the result to come back and reports
   back   seconds from the message until the main chat's reply after the result
   report characters of the result rows left in the main chat's history
@@ -15,7 +17,7 @@ Usage: scripts/bench.py LABEL [case ...]   (needs `adb forward tcp:5321 tcp:5321
        scripts/bench.py LABEL --phone        the phone-itself cases: also whether each asked, and what it ran
 Results go to ~/.momoding-dev/bench/LABEL.json; compare two runs with `scripts/bench.py --diff A B`.
 """
-import json, os, sys, time, urllib.request
+import http.client, json, os, sys, time, urllib.request
 
 CASES = {
     "chat": "你好",
@@ -25,6 +27,10 @@ CASES = {
     "helper": "派个帮手去查一下 iPhone 18 和 Pixel 11 哪个续航更好，给我结论",
     "compare": "帮我比较一下北京评分最高的三家烤鸭店，人均多少、要不要排队",
     "english": "What's the weather like in Beijing tomorrow?",
+    "tired": "今天好累啊",
+    "explain": "量子计算机和普通电脑到底有什么区别？",
+    "movies": "推荐几部适合周末在家看的电影",
+    "plan": "我下个月想去成都玩三天，帮我想想怎么安排",
 }
 # The phone itself (本期计划-动用整台手机): `scripts/bench.py LABEL --phone` runs these. Each reports
 # whether it asked (an approval card came up; the bench answers it with Deny) and the commands it ran.
@@ -53,7 +59,14 @@ OUT = os.path.expanduser("~/.momoding-dev/bench")
 def rpc(method, params=None):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}).encode()
     req = urllib.request.Request("http://localhost:5321", body, {"content-type": "application/json"})
-    reply = json.load(urllib.request.urlopen(req, timeout=180))
+    for attempt in range(5):  # the debug server drops a connection now and then
+        try:
+            reply = json.load(urllib.request.urlopen(req, timeout=180))
+            break
+        except (OSError, http.client.HTTPException):
+            if attempt == 4:
+                raise
+            time.sleep(2)
     if "error" in reply:
         raise RuntimeError(f"{method}: {reply['error']}")
     return reply["result"]
@@ -72,7 +85,13 @@ def idle(sid, timeout):
         for card in rpc("momoding.risk.open").get("open", []):
             ASKED.append(card["preview"][:120])
             rpc("momoding.risk.decide", {"id": card["id"], "decision": "DENY"})
-        if not rpc("chat.session.status", {"sessionId": sid}).get("isRunning"):
+        try:
+            running = rpc("chat.session.status", {"sessionId": sid}).get("isRunning")
+        except RuntimeError as e:  # a new chat can take a moment to be found
+            if "Session not found" not in str(e):
+                raise
+            running = True
+        if not running:
             return True
         time.sleep(0.5)
     return False
@@ -98,6 +117,65 @@ def text_of(m):
     return "".join(p.get("value", "") for p in m.get("parts", []) if p.get("type") == "text").strip()
 
 
+SEND = "send_message"
+
+
+def sent(m):
+    """What one assistant message said to the person through send_message, one entry per call."""
+    out = []
+    for p in m.get("parts", []):
+        v = p.get("value") if p.get("type") == "toolUse" else None
+        if v and v.get("name") == SEND:
+            try:
+                out.append(json.loads(v.get("input") or "{}").get("text", "").strip())
+            except ValueError:
+                pass
+    return out
+
+
+def paragraphs(text):
+    """The bubbles a reply written as plain text became before send_message (ui/chat/Bubbles.kt):
+    one per blank-line paragraph, a list, quote, table or link line kept with the one above, a
+    fenced block on its own."""
+    out, cur, fence = [], [], False
+    for line in text.split("\n"):
+        if line.strip().startswith("```"):
+            if not fence:
+                if cur: out.append("\n".join(cur)); cur = []
+                cur.append(line); fence = True
+            else:
+                cur.append(line); out.append("\n".join(cur)); cur = []; fence = False
+            continue
+        if fence or line.strip():
+            cur.append(line)
+        elif cur:
+            out.append("\n".join(cur)); cur = []
+    if cur: out.append("\n".join(cur))
+    merged = []
+    for f in out:
+        first = f.lstrip()
+        attach = merged and not first.startswith("```") and not merged[-1].lstrip().startswith("```") and (
+            first[:2] in ("- ", "* ", "+ ") or first[:1] in (">", "|") or (first[:1].isdigit() and first[1:3] in (". ", ") "))
+            or first.startswith("["))
+        if attach: merged[-1] += "\n\n" + f
+        else: merged.append(f)
+    return merged
+
+
+def owed_words(turn):
+    """Words the person saw that were never sent: only a turn that sent nothing shows its text."""
+    if not any(sent(m) for m in turn):
+        return [text_of(m) for m in turn if text_of(m)]
+    return []
+
+
+def bubbles(turn):
+    """The bubbles of one turn as the person saw them."""
+    if any(sent(m) for m in turn):
+        return [t for m in turn for t in sent(m) if t] + [b for w in owed_words(turn) for b in paragraphs(w)]
+    return [b for m in turn for b in paragraphs(text_of(m)) if b]
+
+
 def is_chinese(text):
     han = sum('\u4e00' <= c <= '\u9fff' for c in text)
     latin = sum(c.isascii() and c.isalpha() for c in text)
@@ -119,7 +197,8 @@ def turn_stats(msgs, start):
             break  # tool results and the app's own notes are user rows too
         if m["role"] == "assistant":
             turn.append(m)
-    said = [m for m in turn if text_of(m)]
+    said = [m for m in turn if text_of(m) or sent(m)]
+    bub = [b for b in bubbles(turn) if not b.lstrip().startswith("```")]
     use = [m.get("tokenUsage") or {} for m in turn]
     return {
         "first": round((said[0]["createdAt"] - t0) / 1000, 1) if said else None,
@@ -128,8 +207,12 @@ def turn_stats(msgs, start):
         "in": sum(u.get("inputTokens", 0) for u in use),
         "out": sum(u.get("outputTokens", 0) for u in use),
         "fixed": use[0].get("estimatedFixedTokens") if use else None,
-        "reply": " / ".join(text_of(m) for m in said)[:300],
-        "lang": language_slip(text_of(msgs[start]), [text_of(m) for m in said]),
+        "reply": " / ".join(bubbles(turn))[:300],
+        "bub": len(bub),
+        "long": max((len(b) for b in bub), default=0),
+        "avg": round(sum(len(b) for b in bub) / len(bub)) if bub else 0,
+        "owed": int(bool(owed_words(turn))),  # meaningful once send_message exists
+        "lang": language_slip(text_of(msgs[start]), bubbles(turn)),
     }
 
 
@@ -168,13 +251,13 @@ def run_case(name, prompt):
 
 def show(label, results):
     print(f"\n== {label}")
-    print(f"{'case':9} {'first':>6} {'turn':>6} {'calls':>5} {'in':>7} {'out':>6} {'fixed':>6} {'back':>6} {'report':>7} {'slip':>4}  ask")
+    print(f"{'case':9} {'first':>6} {'turn':>6} {'calls':>5} {'in':>7} {'out':>6} {'fixed':>6} {'back':>6} {'report':>7} {'slip':>4} {'bub':>3} {'long':>4} {'avg':>4} {'owed':>4}  ask")
     for name, s in results.items():
         f = lambda k: "" if s.get(k) is None else str(s[k])
         ask = ""
         if "asked" in s:
             ask = ("asked" if s["asked"] else "-") + ("" if bool(s["asked"]) == (name in MUST_ASK) else " ✗")
-        print(f"{name:9} {f('first'):>6} {f('turn'):>6} {f('calls'):>5} {f('in'):>7} {f('out'):>6} {f('fixed'):>6} {f('back'):>6} {f('report'):>7} {f('lang'):>4}  {ask}")
+        print(f"{name:9} {f('first'):>6} {f('turn'):>6} {f('calls'):>5} {f('in'):>7} {f('out'):>6} {f('fixed'):>6} {f('back'):>6} {f('report'):>7} {f('lang'):>4} {f('bub'):>3} {f('long'):>4} {f('avg'):>4} {f('owed'):>4}  {ask}")
     for name, s in results.items():
         if "ran" in s:
             print(f"  {name}: {' | '.join(s['ran'])[:150]}\n      → {s['reply'][:150]}")

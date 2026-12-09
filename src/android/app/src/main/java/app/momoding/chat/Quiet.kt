@@ -13,6 +13,9 @@ package app.momoding.chat
 object Quiet {
     const val BLOCK = "momoding-quiet"
 
+    /** How the loop records that a turn the app started sent nothing (调研/M64): kept in the history, drawn as nothing. */
+    const val MARK = "```$BLOCK\n```"
+
     /** How to stay quiet, for the instructions of a turn the app started. */
     const val HOW = "reply with only this block and nothing else, so nothing shows and nobody is notified:\n```$BLOCK\n```"
 

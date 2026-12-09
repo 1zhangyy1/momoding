@@ -35,6 +35,8 @@ object AgentTools {
         // browser_use globally; mirrors iOS AgentToolSwitch.browser.
         browserEnabled: Boolean = true,
     ): List<AgentToolDefinition> = buildList {
+        // momoding: the chat's one voice (调研/M64); a helper reports to its chat, never to the person
+        if (!isHelper) add(app.momoding.chat.Say.definition())
         add(shellExecuteDefinition())
         add(FileReadTool.definition())
         add(FileWriteTool.definition())

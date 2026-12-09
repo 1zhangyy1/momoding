@@ -855,6 +855,10 @@ class ChatRepository(internal val dao: ChatDao) {
                     "toolResult" -> o.optJSONObject("value")?.let { toolResults.add(it) }
                 }
             }
+            // momoding (调研/M64): a row that sent messages said those; its other text was working out
+            if (toolUses.any { it.optString("name") == app.momoding.chat.Say.NAME }) {
+                return app.momoding.chat.Say.said(partsJson)?.let(::stripSystemReminders).orEmpty()
+            }
             if (texts.isNotEmpty()) return texts.joinToString("\n")
             if (hasMedia) return "[Image]"
             if (toolUses.isNotEmpty()) {

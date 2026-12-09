@@ -93,7 +93,8 @@ object RoutineWakes {
         append("Do what it asks, then write to them as the one who brings it up: open with the result or the point itself, ")
         append("do not thank them for asking or say \"as requested\", and keep it as short as the task allows. ")
         appendLine("If something needs their say before you can act, ask plainly.")
-        append(NotifyDecision.INSTRUCTION)
+        append("What you send reaches them, and its first line is the notification: send it when there is news, something due, or something that needs their say. ")
+        append("When nothing changed and nothing needs them, ${Say.QUIET}")
     }
 
     private fun load(context: Context): Map<String, Wake> {

@@ -38,11 +38,4 @@ object NotifyDecision {
         val text = json.optString("text").trim().take(previewChars)
         return Decision(json.optBoolean("notify", true), text.ifBlank { fallback })
     }
-
-    /** Appended to a routine's framing (English like the rest of the system prompt). */
-    const val INSTRUCTION =
-        "End your reply with a fenced block the person never sees, telling the app whether this result is worth " +
-            "interrupting them for:\n```" + BLOCK + "\n{\"notify\": true, \"text\": \"<one short line: the result itself>\"}\n```\n" +
-            "Use true when there is news, something due, or something needs their say; false when the reply is worth keeping but not an interruption. " +
-            "When nothing changed and nothing needs them (no new mail, no price move, all as usual), " + Quiet.HOW
 }

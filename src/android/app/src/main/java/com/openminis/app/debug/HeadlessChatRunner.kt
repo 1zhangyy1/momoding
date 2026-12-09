@@ -530,7 +530,7 @@ internal object HeadlessChatRunner {
      * the loop then goes back to the task it was running, so the LAST
      * assistant text is that task's ending, not the answer to the fire (and
      * would land in the completion notification and the run record). For a
-     * `<scheduled_task>` prompt, the reply is the first assistant text after
+     * `<scheduled_task>` prompt, the reply is what the turn sent (or its last words) after
      * that task's own envelope row. Only rows from [fromIndex] on are
      * searched, so a fire that has not been delivered yet cannot pick up the
      * reply to an earlier fire of the same task. [rows] are (role, partsJson)
@@ -539,19 +539,28 @@ internal object HeadlessChatRunner {
     internal fun responseTextFor(sentText: String, rows: List<Pair<String, String>>, fromIndex: Int): String? {
         val marker = com.openminis.app.scheduled.ScheduledTaskMarker.parse(sentText)
         if (marker == null || fromIndex < 0) {
-            return rows.lastOrNull { it.first == "assistant" }?.let { extractText(it.second) }
+            // momoding (调研/M64): the turn's messages, which may be spread over its steps
+            val turn = rows.drop(maxOf(0, fromIndex)).filter { it.first == "assistant" }.map { it.second }
+            return app.momoding.chat.Say.saidInTurn(turn)
+                ?: rows.lastOrNull { it.first == "assistant" }?.let { extractText(it.second) }
         }
         val envelopeIdx = (fromIndex until rows.size).lastOrNull { i ->
             rows[i].first == "user" &&
                 extractText(rows[i].second)?.let { com.openminis.app.scheduled.ScheduledTaskMarker.parse(it)?.taskId } == marker.taskId
         } ?: return null
-        return (envelopeIdx + 1 until rows.size).asSequence()
-            .filter { rows[it].first == "assistant" }
-            .mapNotNull { extractText(rows[it].second)?.takeIf { t -> t.isNotBlank() } }
-            .firstOrNull()
+        val after = (envelopeIdx + 1 until rows.size).filter { rows[it].first == "assistant" }
+        // momoding (调研/M64): what the routine's turn sent, all of it; or, from a turn that sent nothing, its
+        // closing words (where its quiet mark is): the first text with no step, never the working out that
+        // came with its steps, nor a task that resumed after it
+        app.momoding.chat.Say.saidInTurn(after.map { rows[it].second })?.let { return it }
+        return after.asSequence().map { rows[it].second }.filterNot { it.contains("\"toolUse\"") }
+            .mapNotNull { extractText(it)?.takeIf { t -> t.isNotBlank() } }.firstOrNull()
     }
 
+    private fun sentAny(partsJson: String) = partsJson.contains("\"${app.momoding.chat.Say.NAME}\"")
+
     internal fun extractText(partsJson: String): String? {
+        if (sentAny(partsJson)) return app.momoding.chat.Say.said(partsJson) // momoding (调研/M64)
         return try {
             val arr = org.json.JSONArray(partsJson)
             val sb = StringBuilder()
