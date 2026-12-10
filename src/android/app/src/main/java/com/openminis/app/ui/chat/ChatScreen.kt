@@ -4566,7 +4566,7 @@ fun ChatScreen(
                                     }
                                 }
                             }
-                            is FlatChatItem.AssistantThinking -> {
+                            is FlatChatItem.AssistantThinking -> if (!momodingShowSteps) app.momoding.ui.chat.StepThought(item.block.content) /* momoding */ else {
                                 // T300: hide Deep Thinking block when the user
                                 // currently has thinking turned off — even if
                                 // a forced-reasoning model (e.g. xAI Grok 4.x

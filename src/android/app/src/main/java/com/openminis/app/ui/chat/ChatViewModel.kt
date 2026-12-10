@@ -9115,6 +9115,8 @@ class ChatViewModel(
         // stops while the interrupted task is unfinished, one hidden resume
         // nudge is sent (iOS c9131e862 scheduledResumeNudgeOwed).
         var scheduledResumeNudgeOwed = false
+        // momoding: what the person wrote while this loop was working; checked once before it ends
+        var followUpOwed: String? = null
         // [T-android-readaloud-stop-stale] One-shot per REPLY (not per turn):
         // the first text delta stops any Read Aloud still playing from the
         // previous reply. Scoped outside the turn loop so a tool-loop reply
@@ -10520,6 +10522,7 @@ class ChatViewModel(
             // marked, so the chat draws nothing and nobody is notified
             val keptQuiet = toolCalls.isEmpty() && helperConfig == null && allToolBlocks.none { it.isSend() } &&
                 !app.momoding.chat.Say.answering(agentHistory)
+            if (keptQuiet) AppLogger.info(TAG_STREAM, "runAgentLoop turn=$turn kept quiet")
             if (keptQuiet) allToolBlocks.add(AssistantBlock(id = "quiet_${System.nanoTime()}", kind = "text", content = app.momoding.chat.Quiet.MARK))
 
             // Build assistant contentParts for history
@@ -10586,9 +10589,10 @@ class ChatViewModel(
                 val isEmptyTurn = EmptyTurnRecovery.shouldClassifyAsEmptyTurn(hasText = hasVisibleContent, hasToolCall = false, stopReason = turnFinishReason)
                 val userPromptWaiting = _unreadInbox.value.any { it.origin == QueuedPromptOrigin.USER }
                 val continueScheduled = scheduledResumeNudgeOwed && !isEmptyTurn && cleanStop && !userPromptWaiting
+                val checkFollowUp = followUpOwed != null && helperConfig == null && !continueScheduled && !isEmptyTurn && cleanStop && !userPromptWaiting
                 persistAssistantTurn(turnParts, lastUsage, turnReasoningContent, blockMeta, uiAssistantId = assistantId, streamMs = turnStreamMs,
                     sourceBlockIds = allToolBlocks.drop(turnStartBlockIndex).map { it.id }.toSet(),
-                    completion = if (cleanStop && !isEmptyTurn && !continueScheduled) app.momoding.task.TaskCompletion.afterTurn(isHelper, turnText, null) else null,
+                    completion = if (cleanStop && !isEmptyTurn && !continueScheduled && !checkFollowUp) app.momoding.task.TaskCompletion.afterTurn(isHelper, turnText, null) else null,
                     completionTaskId = taskAtStart,
                     continuation = if (continueScheduled) ChatMessage.SCHEDULED_RESUME_NUDGE_TEXT else null)
                 if (!cleanStop && !isEmptyTurn) {
@@ -10698,6 +10702,13 @@ class ChatViewModel(
                         TAG_STREAM,
                         "⏰[ScheduledPreempt] model stopped after an inserted scheduled fire — sent the one-shot resume nudge (turn=$turn)",
                     )
+                    continue
+                }
+                if (checkFollowUp) {
+                    appendAppNoteToHistory(app.momoding.chat.FollowUp.note(followUpOwed!!))
+                    followUpOwed = null
+                    withContext(Dispatchers.Main) { updateAssistantMessage(assistantId, accumulatedText, true, allToolBlocks) }
+                    AppLogger.info(TAG_STREAM, "runAgentLoop turn=$turn stopped, checking a follow-up sent mid-work")
                     continue
                 }
                 // Auto-title after first exchange
@@ -11162,6 +11173,8 @@ class ChatViewModel(
                     // scheduled insert; a user follow-up decides for itself
                     // what happens to the interrupted task.
                     scheduledResumeNudgeOwed = scheduledFire != null
+                    val followUp = insertBatch.filter { app.momoding.chat.Say.fromPerson(it.text) }.joinToString("\n") { it.text.trim() }.trim()
+                    if (followUp.isNotEmpty()) followUpOwed = listOfNotNull(followUpOwed, followUp).joinToString("\n")
                     // Switch loop-scope state to the new bubble. Subsequent
                     // iterations populate `handled.newAssistantId` and slice
                     // `allToolBlocks` from the freshly-zeroed start index
@@ -11185,6 +11198,13 @@ class ChatViewModel(
             // M64): the reply is out and the task's line tells who is on it; no further call just to
             // stop. A hand's result comes back on its own.
             if (helperConfig == null && stepEndsTurn(resultParts)) {
+                val owed = followUpOwed
+                if (owed != null) {
+                    followUpOwed = null
+                    appendAppNoteToHistory(app.momoding.chat.FollowUp.note(owed))
+                    AppLogger.info(TAG_STREAM, "runAgentLoop turn=$turn replied, checking a follow-up sent mid-work")
+                    continue
+                }
                 AppLogger.info(TAG_STREAM, "runAgentLoop turn=$turn replied / handed on → end")
                 withContext(Dispatchers.Main) { updateAssistantMessage(assistantId, accumulatedText, false, allToolBlocks) }
                 loopExitedNormally = true

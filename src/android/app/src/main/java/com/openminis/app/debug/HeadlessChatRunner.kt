@@ -539,10 +539,10 @@ internal object HeadlessChatRunner {
     internal fun responseTextFor(sentText: String, rows: List<Pair<String, String>>, fromIndex: Int): String? {
         val marker = com.openminis.app.scheduled.ScheduledTaskMarker.parse(sentText)
         if (marker == null || fromIndex < 0) {
-            // momoding (调研/M64): the turn's messages, which may be spread over its steps
-            val turn = rows.drop(maxOf(0, fromIndex)).filter { it.first == "assistant" }.map { it.second }
-            return app.momoding.chat.Say.saidInTurn(turn)
-                ?: rows.lastOrNull { it.first == "assistant" }?.let { extractText(it.second) }
+            // momoding (调研/M64): what the turn showed, which may be spread over its steps; with no
+            // known start, the last reply
+            if (fromIndex < 0) return rows.lastOrNull { it.first == "assistant" }?.let { extractText(it.second) }
+            return app.momoding.chat.Say.shown(rows.drop(fromIndex).filter { it.first == "assistant" }.map { it.second })
         }
         val envelopeIdx = (fromIndex until rows.size).lastOrNull { i ->
             rows[i].first == "user" &&

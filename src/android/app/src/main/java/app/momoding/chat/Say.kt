@@ -8,15 +8,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The chat's one voice (调研/M64, after Grok Bot's SendMessage). What the model writes as plain
- * text is its own working out; only `send_message` reaches the person, one call per bubble. The
- * model decides where one message ends and the next begins, so a reply is never cut up by
- * guessing at blank lines.
+ * The chat's voice (调研/M64, after Grok Bot's SendMessage): `send_message`, one call per bubble.
+ * The model decides where one message ends and the next begins, so a reply is never cut up by
+ * guessing at blank lines. In a step that sends, the plain text beside it is its own working out.
+ * A step that sends nothing shows its plain text: a model that forgets to send (DeepSeek often
+ * does) still talks, and nobody is left staring at nothing while it works.
  *
  * A step of nothing but messages ends the turn (the reply is out; no further request just to stop,
- * and a weaker model cannot drift into sending it again). A turn that never called it still shows
- * its words (older chats, or a model that forgot), unless the app started the turn and nobody is
- * waiting: then sending nothing is staying quiet.
+ * and a weaker model cannot drift into sending it again). A turn the app started that ends having
+ * shown nothing stays quiet.
  */
 object Say {
     const val NAME = "send_message"
@@ -29,7 +29,7 @@ object Say {
 
     fun definition() = AgentToolDefinition(
         name = NAME,
-        description = "Say something to the person. This is your only voice: they never see what you write outside it, even an answer that needs no tools. " +
+        description = "Send the person one chat message. This is how you talk; in a step that calls it, what you write outside it stays private. " +
             "One call is one chat message; to say two things, make two calls in the same step. " +
             "A step of nothing but messages is your reply and ends your turn: while there is still work to do, send along with your next tool call.",
         parameters = mapOf(
@@ -71,13 +71,17 @@ object Say {
     fun answering(history: List<LLMMessage>): Boolean {
         for (m in history.asReversed()) {
             if (m.role != LLMMessage.Role.USER) continue
-            val words = m.contentParts.filterIsInstance<AgentContentPart.Text>().map { it.text }
-                .filterNot { it.trimStart().startsWith("<system-reminder>") }
+            val words = m.contentParts.filterIsInstance<AgentContentPart.Text>().map { Clock.unstamped(it.text).trimStart() }
+                .filterNot { it.isEmpty() || it.startsWith("<system-reminder>") }
             if (words.isEmpty()) continue // a tool's result, or a note of the app's
-            return fromPerson(words.joinToString("\n").trimStart())
+            return fromPerson(words.joinToString("\n"))
         }
         return false
     }
+
+    /** What a turn showed the person, from its stored rows in order: each step's messages, or its words when it sent none. */
+    fun shown(rows: List<String>): String? =
+        rows.mapNotNull(::said).filterNot(Quiet::chose).joinToString("\n\n").ifEmpty { null }
 
     /** What a turn said, from its stored rows in order: every message it sent. Null when it sent nothing. */
     fun saidInTurn(rows: List<String>): String? =

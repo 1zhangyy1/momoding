@@ -143,12 +143,22 @@ object BotStatus {
         return cues.fold(words) { t, c -> t.removePrefix(c).trim() }.lineSequence().first().take(max).ifBlank { null }
     }
 
-    /** The chat's last reply as written, protocol blocks included. */
+    /**
+     * The chat's last reply as written, protocol blocks included. A quiet mark closing a turn that
+     * already said something (a follow-up check that found nothing to add) is not the reply.
+     */
     suspend fun lastReply(context: Context, sid: String): String? {
         val repo = (context.applicationContext as MinisApp).chatRepository
         val total = repo.messageCount(sid)
-        return repo.loadMessagePage(sid, offset = maxOf(0, total - 4), limit = 4, maxChars = 400, includeTools = false)
-            .lastOrNull { it.role == "assistant" }?.text
+        val rows = repo.loadMessagePage(sid, offset = maxOf(0, total - 12), limit = 12, maxChars = 400, includeTools = false)
+        var quiet: String? = null
+        for (row in rows.asReversed()) {
+            if (row.role == "assistant") {
+                if (!app.momoding.chat.Quiet.chose(row.text)) return row.text
+                quiet = quiet ?: row.text
+            } else if (row.role == "user" && said(row.text).isNotEmpty()) break
+        }
+        return quiet
     }
 
     /** What a row says, without the notes the app adds for the model (`<system-reminder>`): nobody said those. */

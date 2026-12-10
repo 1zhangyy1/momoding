@@ -17,6 +17,11 @@ object Clock {
     fun stamp(atMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
         "<time>" + FORMAT.format(Instant.ofEpochMilli(atMs).atZone(zone)) + "</time>\n"
 
+    /** A message's words without the time it opens with (in the model's history only). */
+    fun unstamped(text: String): String = text.replaceFirst(STAMP, "")
+
+    private val STAMP = Regex("^\\s*<time>[^<]*</time>\\n?")
+
     /** For the instructions: where the time is, and the zone, which does not change minute to minute. */
     fun promptSection(zone: ZoneId = ZoneId.systemDefault()): String =
         "## Time\nThe person's time zone is ${zone.id}. Each message opens with <time>…</time>, when it arrived: " +
