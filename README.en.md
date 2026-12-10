@@ -27,15 +27,21 @@ Add a home-screen shortcut, use it, and ask its own Bot for changes as you go.</
 
 <p align="center"><sub>Screenshots from an Android emulator with the English interface (DeepSeek V4.1 Flash); the train app and photo album screens are illustrations.</sub></p>
 
-> **Current version: 1.0.14, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
+> **Current version: 1.0.15, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
 
 ---
 
-## Recent update 1.0.14: It texts you
+## Recent update 1.0.15: It always answers
+
+When it writes its progress as plain text instead of a message, that text now shows too, and typing dots stay at the bottom while it works. A question you send while it's busy is checked before it stops, and answered if it was missed. Background tasks and routines with nothing to say stay quiet. Under "Did N steps", the steps and its thinking now hang on one thin line.
+
+[Full release notes](docs/releases/1.0.15.md) · [Download 1.0.15](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.15)
+
+### 1.0.14: It texts you
 
 It now talks to you in messages, one at a time: a few lines each, two messages when it has two things to say, a long explanation as several short ones. On a job with several steps it first tells you what it's doing, then the result; its thinking along the way stays out of the reply and shows under the "Did N steps" line above the reply. A routine with nothing to say sends nothing and doesn't notify you.
 
-[Full release notes](docs/releases/1.0.14.md) · [Download 1.0.14](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.14)
+[Full release notes](docs/releases/1.0.14.md)
 
 ### 1.0.13: Its home page
 
@@ -169,7 +175,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 3. Type your first request, or tap one of the examples on the empty chat.
 4. To let it change settings, manage apps and work on the hidden screen: tap its face at the top of a chat → Permissions → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
 
-> **Updating to 1.0.14:** Official versions 1.0.1–1.0.13 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
+> **Updating to 1.0.15:** Official versions 1.0.1–1.0.14 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
 
 ## Build from source
 
