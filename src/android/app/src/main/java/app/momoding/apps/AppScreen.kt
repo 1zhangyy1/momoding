@@ -49,7 +49,8 @@ object AppScreen {
     /** The page as the person sees it, with what Momoding shows over it (a question, the pen). Main thread. */
     suspend fun picture(stage: Stage): Bitmap = copy(stage.window())
 
-    private suspend fun copy(w: Window): Bitmap = suspendCancellableCoroutine { c ->
+    /** What [w] shows now. Main thread. */
+    internal suspend fun copy(w: Window): Bitmap = suspendCancellableCoroutine { c ->
         val v = w.decorView
         val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         PixelCopy.request(w, b, { r ->

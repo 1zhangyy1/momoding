@@ -33,13 +33,13 @@ object AppPage {
     }
 
     /**
-     * [app]'s page for when no one is looking (an event in the background, its Momoding's check):
-     * served from its folder, `momoding` bound on the background's terms, links out going nowhere.
+     * [app]'s page for when no one is looking (an event in the background, its Momoding's check, its
+     * widget): served from its folder, `momoding` bound on [mode]'s terms, links out going nowhere.
      */
     @android.annotation.SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    fun unattended(context: android.content.Context, app: MoApps.App): Pair<android.webkit.WebView, AppBridge> {
+    fun unattended(context: android.content.Context, app: MoApps.App, mode: AppBridge.Mode = AppBridge.Mode.BACKGROUND): Pair<android.webkit.WebView, AppBridge> {
         val wv = android.webkit.WebView(context)
-        val bridge = AppBridge(context, wv, AppBridge.Mode.BACKGROUND)
+        val bridge = AppBridge(context, wv, mode)
         wv.settings.javaScriptEnabled = true
         wv.settings.domStorageEnabled = true
         wv.settings.allowFileAccess = false

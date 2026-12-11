@@ -397,6 +397,9 @@ dependencies {
     // granting WebView raw file:// access.
     implementation("androidx.webkit:webkit:1.12.1")
 
+    // momoding: an app's widget is drawn and redrawn in the background (app/momoding/apps/WidgetWork.kt)
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
+
     // Drag-to-reorder for LazyColumn
     implementation("sh.calvin.reorderable:reorderable:2.4.0")
 

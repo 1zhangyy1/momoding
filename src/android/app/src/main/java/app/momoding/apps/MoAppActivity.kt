@@ -165,6 +165,7 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
                         delay(400) // let a burst of writes finish
                         seen = stamp(app.dir)
                         load(wv, byChange = true)
+                        AppWidget.refresh(this@MoAppActivity, app)
                     }
                 }
             }

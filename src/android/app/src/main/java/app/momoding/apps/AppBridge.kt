@@ -44,7 +44,7 @@ import java.util.Locale
  *
  * One bridge per WebView, for every app loaded in it: each call carries the token its page was
  * served with (AppPage), which names the app. [mode]: on the person's screen, run in the background
- * for an event (AppEvents), or checked in the agent's browser.
+ * for an event (AppEvents), drawn for its home-screen widget (WidgetShot), or checked in the agent's browser.
  */
 class AppBridge(private val context: Context, private val webView: WebView, private val mode: Mode) {
     enum class Mode {
@@ -52,6 +52,8 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
         SCREEN,
         /** Run for an event with nobody looking: their data, only what they already allowed. */
         BACKGROUND,
+        /** Its widget, drawn with nobody looking: as [BACKGROUND]; what arrives for the app is left to the app. */
+        WIDGET,
         /** The agent's own check: a copy of the data, nothing reaches the person. */
         PREVIEW,
     }
@@ -77,7 +79,12 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
 
     // in the agent's browser the app keeps a copy of the person's data, never theirs (MoApps.data)
     @JavascriptInterface fun storeGet(token: String, key: String): String? = app(token)?.let { MoApps.data(context, it, preview).opt(key) }?.let(::literal)
-    @JavascriptInterface fun storeSet(token: String, key: String, valueJson: String?) { app(token)?.let { MoApps.dataPut(context, it, key, valueJson, preview) } }
+    @JavascriptInterface fun storeSet(token: String, key: String, valueJson: String?) {
+        val app = app(token) ?: return
+        MoApps.dataPut(context, app, key, valueJson, preview)
+        // what it keeps changed, so its widget is drawn again — unless that is the widget's own drawing
+        if (!preview && mode != Mode.WIDGET) AppWidget.refresh(context, app)
+    }
     @JavascriptInterface fun storeAll(token: String): String = app(token)?.let { MoApps.data(context, it, preview).toString() } ?: "{}"
 
     @JavascriptInterface
@@ -108,7 +115,7 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     @JavascriptInterface
     fun ready(token: String) {
         val app = app(token) ?: return
-        if (preview) return // the person's arrivals are not the agent's to consume
+        if (preview || mode == Mode.WIDGET) return // the person's arrivals are the app's, not the agent's or the widget's
         scope.launch {
             val events = AppEvents.pending(app, ask = mode == Mode.SCREEN)
             if (events.isNotEmpty()) main.post { runCatching { webView.evaluateJavascript(AppEvents.script(events), null) } }
@@ -191,7 +198,7 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
         // what this app may use is the person's choice, asked on its screen (the agent's own checks are its work, not the app's)
         val allowed = when (mode) {
             Mode.SCREEN -> AppPermissions.check(app, name)
-            Mode.BACKGROUND -> AppPermissions.allowedAlready(app, name)
+            Mode.BACKGROUND, Mode.WIDGET -> AppPermissions.allowedAlready(app, name)
             Mode.PREVIEW -> true
         }
         if (!allowed) throw IllegalStateException("the person has not allowed this app to use $name")
@@ -337,6 +344,8 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     on: (type, handler) => { (handlers[type] = handlers[type] || []).push(handler) },
     widget: content => N.widget(T, JSON.stringify(content || {})),
   }
+  // the page has settled: loaded, every momoding call answered, its fonts in (WidgetShot draws it then)
+  window.__momodingIdle = () => document.readyState === 'complete' && !Object.keys(waits).length && (!document.fonts || document.fonts.status === 'loaded')
   // what arrived for the app (a text, a notification), handed over by the platform; handled ones are acknowledged
   window.__momodingDeliver = async events => {
     const done = []

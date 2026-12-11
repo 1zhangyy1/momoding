@@ -22,9 +22,9 @@ object AppHome {
         What.WIDGET -> AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
     }
 
-    /** The person can add it to [app] here: the phone allows it, and a widget has something to show (`momoding.widget`). */
+    /** The person can add it to [app] here: the phone allows it, and a widget has something to show (its page, or `momoding.widget`). */
     fun can(context: Context, app: MoApps.App, what: What): Boolean = app.hasApp && possible(context, what) &&
-        (what != What.WIDGET || AppWidget.state(app).length() > 0)
+        (what != What.WIDGET || AppWidget.has(app))
 
     /** The phone turned the person's tap down before they could answer (nothing came up, or it went at once). */
     fun refused(context: Context, what: What) = prefs(context).edit().putBoolean(what.name, true).apply()
