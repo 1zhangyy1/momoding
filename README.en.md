@@ -4,9 +4,9 @@
 
 <h1 align="center">Momoding</h1>
 
-<p align="center"><strong>Describe a small app. Make it your own.</strong><br/>
-A personal agent on your Android phone that handles tasks and builds little apps for you.<br/>
-Add a home-screen shortcut, use it, and ask its own Bot for changes as you go.</p>
+<p align="center"><strong>Describe an app. Put it on your Android home screen.</strong><br/>
+Momoding is an open-source personal agent that handles everyday tasks and builds small apps from chat.<br/>
+Each app has its own Bot. Ask it for changes as you use the app.</p>
 
 <p align="center">
   <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>Download the APK</strong></a>
@@ -27,15 +27,17 @@ Add a home-screen shortcut, use it, and ask its own Bot for changes as you go.</
 
 <p align="center"><sub>Screenshots from an Android emulator with the English interface (DeepSeek V4.1 Flash); the train app and photo album screens are illustrations.</sub></p>
 
-> **Current version: 1.0.15, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
+> **Current version: 1.0.16, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
 
----
+## New in 1.0.16 · Interactive home screen widgets
 
-## Recent update 1.0.15: It always answers
+> “Make me a packing list with a widget so I can check things off as I pack.”
 
-When it writes its progress as plain text instead of a message, that text now shows too, and typing dots stay at the bottom while it works. A question you send while it's busy is checked before it stops, and answered if it was missed. Background tasks and routines with nothing to say stay quiet. Under "Did N steps", the steps and its thinking now hang on one thin line.
+Add the widget from the app card in chat. Check off your passport on the home screen and it stays checked when you switch back to the open app. Add a charger in the app and it shows up on the widget.
 
-[Full release notes](docs/releases/1.0.15.md) · [Download 1.0.15](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.15)
+The app and its `widget.html` share data through `momoding.store`. On supported launchers, Android 12+ lets you tap buttons and enter text from the widget. On older versions, tapping opens the app. Background refresh runs roughly every 30 minutes and Android may delay it.
+
+[Full release notes](docs/releases/1.0.16.md) · [Download 1.0.16](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.16)
 
 ### 1.0.14: It texts you
 
@@ -175,7 +177,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 3. Type your first request, or tap one of the examples on the empty chat.
 4. To let it change settings, manage apps and work on the hidden screen: tap its face at the top of a chat → Permissions → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
 
-> **Updating to 1.0.15:** Official versions 1.0.1–1.0.14 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
+> **Updating to 1.0.16:** Official versions 1.0.1–1.0.15 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
 
 ## Build from source
 
