@@ -128,19 +128,23 @@ object MoApps {
     @Synchronized fun data(context: Context, app: App, preview: Boolean = false): JSONObject =
         runCatching { JSONObject((if (preview) previewFile(context, app) else store(context, app)).readText()) }.getOrDefault(JSONObject())
 
-    @Synchronized fun dataPut(context: Context, app: App, key: String, valueJson: String?, preview: Boolean = false) {
+    @Synchronized fun dataPut(context: Context, app: App, key: String, valueJson: String?, preview: Boolean = false): Boolean {
         val all = data(context, app, preview)
-        if (valueJson == null) all.remove(key) else all.put(key, org.json.JSONTokener(valueJson).nextValue())
+        val value = valueJson?.let { org.json.JSONTokener(it).nextValue() }
+        val old = all.opt(key)
+        if (old?.javaClass == value?.javaClass && old?.toString() == value?.toString()) return false
+        if (value == null) all.remove(key) else all.put(key, value)
         val target = if (preview) previewFile(context, app) else store(context, app)
         val tmp = File(target.path + ".tmp")
         tmp.writeText(all.toString())
-        tmp.renameTo(target)
+        check(tmp.renameTo(target))
         if (!preview) {
             val copy = File(app.platform, "data.json")
             copy.setWritable(true)
             copy.writeText(all.toString(2))
             copy.setReadOnly()
         }
+        return true
     }
 
     fun removeData(app: App) {

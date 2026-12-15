@@ -120,11 +120,6 @@
     <!-- Package visibility for speech recognition services + Custom Tabs
          (Android 11+ scoped queries). -->
     <queries>
-        <!-- momoding: the launcher, which shows an app's widget: it is granted the widget's picture (AppWidget) -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.HOME" />
-        </intent>
         <!-- momoding: the hands open apps by name; without this, Android 11+ hides most installed apps
              (the Phone app, WeChat, Meituan…) from the launcher query and open_app finds nothing -->
         <intent>
@@ -420,15 +415,26 @@
         <!-- momoding: Momoding Apps as home-screen widgets (app/momoding/apps/AppWidget.kt) -->
         <receiver
             android:name="app.momoding.apps.AppWidget"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/mo_app_widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/momoding_app_widget_info" />
         </receiver>
+        <!-- momoding: apps' widgets as drawn, read by the launcher: only those pictures, read only, under names no one can guess -->
+        <provider
+            android:name="app.momoding.apps.WidgetPictures"
+            android:authorities="${applicationId}.widgets"
+            android:exported="true" />
+        <activity
+            android:name="app.momoding.apps.WidgetInput"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
         <activity
             android:name="app.momoding.apps.AppWidgetConfigure"
             android:exported="true"

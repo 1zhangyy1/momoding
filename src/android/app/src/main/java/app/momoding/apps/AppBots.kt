@@ -69,6 +69,7 @@ object AppBots {
      */
     suspend fun reported(context: Context, app: MoApps.App, chat: String, text: String) {
         if (app.hasApp) MoAppActivity.relabel(context, app)
+        AppWidget.refresh(context, app)
         BotStatus.touch()
         if (BotStatus.looking(chat) || BotStatus.quiet(context, app.botSession ?: return)) return
         val link = if (app.hasApp) "minis://apps/${app.name}" else "minis://session/${app.botSession}"

@@ -46,7 +46,10 @@ import java.util.Locale
  * served with (AppPage), which names the app. [mode]: on the person's screen, run in the background
  * for an event (AppEvents), drawn for its home-screen widget (WidgetShot), or checked in the agent's browser.
  */
-class AppBridge(private val context: Context, private val webView: WebView, private val mode: Mode) {
+class AppBridge(private val context: Context, private val webView: WebView, private val mode: Mode, private val widgetState: WidgetState? = null) {
+    @Volatile internal var handlingWidgetEvent = false
+    private val drawing get() = mode == Mode.WIDGET && !handlingWidgetEvent
+    private fun data(app: MoApps.App) = if (drawing) requireNotNull(widgetState).data else MoApps.data(context, app, preview)
     enum class Mode {
         /** The person is using it: their data, questions asked on its screen. */
         SCREEN,
@@ -78,14 +81,16 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     }
 
     // in the agent's browser the app keeps a copy of the person's data, never theirs (MoApps.data)
-    @JavascriptInterface fun storeGet(token: String, key: String): String? = app(token)?.let { MoApps.data(context, it, preview).opt(key) }?.let(::literal)
+    @JavascriptInterface fun storeGet(token: String, key: String): String? = app(token)?.let { data(it).opt(key) }?.let(::literal)
     @JavascriptInterface fun storeSet(token: String, key: String, valueJson: String?) {
         val app = app(token) ?: return
-        MoApps.dataPut(context, app, key, valueJson, preview)
+        if (drawing) return
+        if (!MoApps.dataPut(context, app, key, valueJson, preview)) return
+        if (mode == Mode.WIDGET) requireNotNull(widgetState).changed = true
         // what it keeps changed, so its widget is drawn again — unless that is the widget's own drawing
         if (!preview && mode != Mode.WIDGET) AppWidget.refresh(context, app)
     }
-    @JavascriptInterface fun storeAll(token: String): String = app(token)?.let { MoApps.data(context, it, preview).toString() } ?: "{}"
+    @JavascriptInterface fun storeAll(token: String): String = app(token)?.let { data(it).toString() } ?: "{}"
 
     @JavascriptInterface
     fun log(token: String, level: String, line: String) {
@@ -104,6 +109,7 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     @JavascriptInterface
     fun widget(token: String, contentJson: String) {
         val app = app(token) ?: return
+        if (mode == Mode.WIDGET) return
         if (preview) { MoApps.log(app, "log preview", "momoding.widget($contentJson)"); return }
         runCatching { AppWidget.set(context, app, JSONObject(contentJson)) }
         // said where it is read: on a phone that refuses widgets, this shows nowhere
@@ -126,7 +132,7 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     @JavascriptInterface
     fun handled(token: String, idsJson: String) {
         val app = app(token) ?: return
-        if (preview) return
+        if (preview || mode == Mode.WIDGET) return
         val ids = runCatching { JSONArray(idsJson) }.getOrDefault(JSONArray())
         AppEvents.handled(app, (0 until ids.length()).map { ids.optString(it) }.toSet())
     }
@@ -135,9 +141,17 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     @JavascriptInterface
     fun call(token: String, id: Int, method: String, argsJson: String) {
         val app = app(token) ?: return
+        val readOnly = drawing
         scope.launch {
             val args = runCatching { JSONArray(argsJson) }.getOrDefault(JSONArray())
             val result = runCatching {
+                if (readOnly) {
+                    val options = args.optJSONObject(1) ?: JSONObject()
+                    check(method == "http" && options.optString("method", "GET").equals("GET", true)) {
+                        "Use momoding.$method in a widget refresh or click handler"
+                    }
+                    return@runCatching requireNotNull(widgetState).legacyRead(argsJson) { http(args.optString(0), options) }
+                }
                 when (method) {
                     "ask" -> ask(args.optString(0), args.optJSONObject(1) ?: JSONObject())
                     "run" -> run(app, args.optString(0))
@@ -344,8 +358,39 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     on: (type, handler) => { (handlers[type] = handlers[type] || []).push(handler) },
     widget: content => N.widget(T, JSON.stringify(content || {})),
   }
+  // Older pages read the store only at startup. Don't reload over a draft.
+  const edited = new WeakSet()
+  let deferred = false
+  document.addEventListener('input', e => {
+    const field = e.target
+    if (field.isContentEditable || field.matches('textarea,input')) {
+      edited.add(field)
+      if (deferred) window.__momodingStoreChanged()
+    }
+  }, true)
+  window.__momodingStoreChanged = () => {
+    if (handlers.storechange) {
+      for (const handler of handlers.storechange) handler()
+      return
+    }
+    const fields = document.querySelectorAll('input,textarea,[contenteditable]')
+    deferred = [...fields].some(el => {
+      if (!edited.has(el)) return false
+      if (el.isContentEditable) return !!el.textContent
+      if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked
+      return el.value !== el.defaultValue
+    })
+    if (!deferred) location.reload()
+  }
   // the page has settled: loaded, every momoding call answered, its fonts in (WidgetShot draws it then)
-  window.__momodingIdle = () => document.readyState === 'complete' && !Object.keys(waits).length && (!document.fonts || document.fonts.status === 'loaded')
+  let refreshing = false
+  window.__momodingRefresh = async () => {
+    refreshing = true
+    try {
+      for (const handler of handlers.refresh || []) await handler()
+    } finally { refreshing = false }
+  }
+  window.__momodingIdle = () => !refreshing && document.readyState === 'complete' && !Object.keys(waits).length && (!document.fonts || document.fonts.status === 'loaded')
   // what arrived for the app (a text, a notification), handed over by the platform; handled ones are acknowledged
   window.__momodingDeliver = async events => {
     const done = []
@@ -364,8 +409,12 @@ class AppBridge(private val context: Context, private val webView: WebView, priv
     const original = console[level].bind(console)
     console[level] = (...a) => { N.log(T, level === 'error' ? 'error' : 'log', a.map(text).join(' ')); original(...a) }
   }
-  window.addEventListener('error', e => N.log(T, 'error', (e.message || 'error') + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno))
-  window.addEventListener('unhandledrejection', e => N.log(T, 'error', 'unhandled: ' + text(e.reason)))
+  const failed = message => {
+    window.__momodingPageError = message
+    N.log(T, 'error', message)
+  }
+  window.addEventListener('error', e => failed((e.message || 'error') + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno))
+  window.addEventListener('unhandledrejection', e => failed('unhandled: ' + text(e.reason)))
 })()"""
     }
 }

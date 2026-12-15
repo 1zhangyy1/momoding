@@ -1243,6 +1243,10 @@ class SkillRepository(private val context: Context) {
         // momoding: how a Momoding App works, for the Momoding that builds it (app/momoding/apps)
         runCatching { context.assets.open("momoding-skills-apps.md").bufferedReader().readText() }
             .getOrNull()?.let { installBundledSkill("momoding-apps", installed, it) }
+        if (_skills.value.none { it.id == "frontend-design" && it.importSource != ImportSource.BUNDLED }) {
+            val design = context.assets.open("frontend-design/SKILL.md").bufferedReader().use { it.readText() }
+            installBundledSkill("frontend-design", installed, design)
+        }
         // momoding: how the person's memory is laid out and kept (app/momoding/memory)
         runCatching { context.assets.open("momoding-skills-memory.md").bufferedReader().readText() }
             .getOrNull()?.let { installBundledSkill("memory", installed, it) }

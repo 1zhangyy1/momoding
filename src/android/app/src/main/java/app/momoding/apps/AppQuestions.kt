@@ -96,7 +96,7 @@ fun AppQuestionsHost(app: MoApps.App, trouble: String?, onFix: () -> Unit, onDis
                 }
                 trouble != null -> DecisionCard {
                     CardTitlebar(app.title)
-                    CardTitle(stringResource(R.string.mo_app_broken))
+                    CardTitle(stringResource(if (trouble == WidgetShot.PAGE) R.string.mo_widget_broken else R.string.mo_app_broken))
                     CardActions {
                         PillButton(stringResource(android.R.string.cancel), primary = false, onClick = onDismissTrouble)
                         PillButton(stringResource(R.string.mo_app_fix), primary = true, onClick = onFix)

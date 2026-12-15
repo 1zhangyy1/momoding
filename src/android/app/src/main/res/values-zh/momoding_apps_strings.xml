@@ -3,6 +3,8 @@
 <resources>
     <string name="mo_app_chat">%1$s 的 Momoding</string>
     <string name="mo_app_broken">这个 App 出了点问题。</string>
+    <string name="mo_widget_broken">桌面小组件更新失败</string>
+    <string name="mo_widget_fix_brief">桌面小组件没能更新。请检查 .momoding/log，修好后用 momoding-app look --widget 验证。</string>
     <string name="mo_app_fix">让它的 Momoding 修</string>
     <string name="mo_app_fix_brief">我打开 App 时出错了（%1$s）。看一下 .momoding/log，把原因修好，在你的浏览器里确认一遍，再告诉我。</string>
     <string name="mo_app_from_momoding">来自 Momoding</string>

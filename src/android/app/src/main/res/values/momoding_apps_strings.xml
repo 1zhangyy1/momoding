@@ -3,6 +3,8 @@
 <resources>
     <string name="mo_app_chat">%1$s\'s Momoding</string>
     <string name="mo_app_broken">This app ran into a problem.</string>
+    <string name="mo_widget_broken">The widget could not update</string>
+    <string name="mo_widget_fix_brief">My home screen widget could not update. Check .momoding/log, fix it and verify with momoding-app look --widget.</string>
     <string name="mo_app_fix">Let its Momoding fix it</string>
     <string name="mo_app_fix_brief">The app went wrong when I opened it (%1$s). Look at .momoding/log, fix the cause, check it in your browser, then tell me.</string>
     <string name="mo_app_from_momoding">From Momoding</string>

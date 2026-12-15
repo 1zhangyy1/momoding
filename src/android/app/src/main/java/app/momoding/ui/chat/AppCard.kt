@@ -1,5 +1,13 @@
 package app.momoding.ui.chat
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.produceState
+import app.momoding.apps.WidgetShot
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -79,6 +87,12 @@ fun AppCard(app: MoApps.App, onOpen: () -> Unit) {
         }
         asked = null
     }
+    val dark = isSystemInDarkTheme()
+    val preview by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, app.name, dark, looked) {
+        value = withContext(Dispatchers.IO) {
+            if (WidgetShot.has(app)) BitmapFactory.decodeFile(WidgetShot.preview(app, dark).path)?.asImageBitmap() else null
+        }
+    }
     val icon = remember(app.name) { AppIcon.bitmap(context, app, 120, adaptive = false).asImageBitmap() }
     Surface(shape = RoundedCornerShape(Design.Radius.Panel), color = Tones.surface, border = BorderStroke(1.dp, Tones.hairline)) {
         Column(Modifier.widthIn(max = 320.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -86,6 +100,10 @@ fun AppCard(app: MoApps.App, onOpen: () -> Unit) {
                 Image(icon, null, Modifier.size(40.dp).clip(RoundedCornerShape(Design.Radius.Row)))
                 Text(app.title, Modifier.padding(start = 10.dp), fontSize = Design.Size.Body, fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            preview?.let { picture ->
+                Image(picture, app.title, Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat() / picture.height)
+                    .clip(RoundedCornerShape(Design.Radius.Row)))
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PillButton(stringResource(R.string.mo_app_card_open), primary = true, onClick = onOpen)

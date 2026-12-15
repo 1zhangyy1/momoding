@@ -45,6 +45,7 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
     private lateinit var app: MoApps.App
     private var web: WebView? = null
     private var bridge: AppBridge? = null
+    private var storeChanged = false
     private var loadedAt = 0L
     private var deliver: ((List<org.json.JSONObject>) -> Unit)? = null
     private var troubleOffered = false
@@ -134,8 +135,10 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
                     AppQuestionsHost(this@MoAppActivity.app, trouble.value,
                         onFix = {
                             val what = trouble.value.orEmpty()
+                            val brief = if (what == WidgetShot.PAGE) getString(R.string.mo_widget_fix_brief)
+                                else getString(R.string.mo_app_fix_brief, what)
                             trouble.value = null
-                            AppBots.tell(this@MoAppActivity, this@MoAppActivity.app, getString(R.string.mo_app_fix_brief, what), AppBots.From.PERSON)
+                            AppBots.tell(this@MoAppActivity, this@MoAppActivity.app, brief, AppBots.From.PERSON)
                             AppChat.open(this@MoAppActivity, this@MoAppActivity.app, "")
                         },
                         onDismissTrouble = { trouble.value = null })
@@ -153,6 +156,16 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
         val deliver: (List<org.json.JSONObject>) -> Unit = { events -> wv.evaluateJavascript(AppEvents.script(events), null) }
         this.deliver = deliver
         AppEvents.attach(app, deliver)
+
+        // A stopped page can outlive many taps. Read the latest values once on return.
+        lifecycleScope.launch {
+            WidgetShot.changes.collect { name ->
+                if (name == app.name) {
+                    storeChanged = true
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) syncStore()
+                }
+            }
+        }
 
         // a change to the folder shows at once (also while the app's chat is open over it)
         lifecycleScope.launch {
@@ -176,10 +189,19 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
 
     /** [byChange]: its Momoding is changing it; errors while it works are expected, so none is offered a fix. */
     private fun load(wv: WebView, byChange: Boolean = false) {
+        storeChanged = false
         loadedAt = System.currentTimeMillis()
         troubleOffered = byChange
         if (!app.index.isFile) { trouble("index.html is missing"); return }
-        wv.loadUrl(ORIGIN + "index.html")
+        // a page of the app the person came in by (a link on its widget), else where it starts
+        wv.loadUrl(ORIGIN + (intent.getStringExtra(EXTRA_PAGE)?.takeUnless { byChange } ?: "index.html"))
+    }
+
+    /** Opened again while it is open: at the page asked for, if one was. */
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getStringExtra(EXTRA_PAGE) != null) web?.let { load(it) }
     }
 
     /** Something broke right after the page loaded: offer the app's Momoding to fix it. */
@@ -190,8 +212,19 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
         runOnUiThread { trouble.value = what }
     }
 
+    private fun syncStore() {
+        if (!storeChanged) return
+        storeChanged = false
+        web?.evaluateJavascript("window.__momodingStoreChanged?.()", null)
+    }
+
     override fun onResume() {
         super.onResume()
+        if (intent.getBooleanExtra(EXTRA_WIDGET, false)) {
+            intent.removeExtra(EXTRA_WIDGET)
+            if (WidgetWork.failureFile(app).isFile && app.botSession != null) trouble.value = WidgetShot.PAGE
+        }
+        syncStore()
         AppScreen.showing(app.name, this)
         BotStatus.touch()
     }
@@ -210,6 +243,9 @@ class MoAppActivity : ComponentActivity(), AppScreen.Stage {
 
     companion object {
         const val EXTRA_NAME = "momoding_app"
+        /** A page of the app to open at, its path in the app's folder (`history.html`, `index.html#today`). */
+        const val EXTRA_WIDGET = "from_widget"
+        const val EXTRA_PAGE = "momoding_page"
         const val HOST = "appassets.androidplatform.net"
         const val ORIGIN = "https://$HOST/"
 

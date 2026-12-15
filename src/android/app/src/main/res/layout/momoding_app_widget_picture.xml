@@ -9,4 +9,6 @@
     android:clipToOutline="true">
     <ImageView android:id="@+id/mo_widget_light" android:layout_width="match_parent" android:layout_height="match_parent"
         android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <!-- what on the page can be tapped, placed where it was drawn (AppWidget.taps) -->
+    <FrameLayout android:id="@+id/mo_widget_taps" android:layout_width="match_parent" android:layout_height="match_parent" />
 </FrameLayout>

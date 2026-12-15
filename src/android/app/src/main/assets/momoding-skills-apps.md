@@ -10,6 +10,9 @@ You build it the way you build any web project. This skill is only what is speci
 everything else (how to structure it, design it, test it) use what you know, and when you are
 not sure what is current, look up today's best practice with `momoding-web` before you decide.
 
+For visual design of the app or its widget, use the frontend-design skill when helpful.
+Review the result at phone size with real content and refine what looks off.
+
 ## Principles
 
 - Trust your judgment: decide what makes the app good, and build that. Ask the person only what
@@ -74,6 +77,8 @@ On the phone and in your browser alike, every page of the app has:
 - `momoding.store.get(key)`, `.set(key, value)`, `.remove(key)`, `.all()` — what the app keeps,
   as JSON, synchronous. Keep the app's data here, not in localStorage: it survives every
   change you make, and you can read it.
+- `momoding.on('storechange', render)` — when a widget changes the store, read it again and
+  update the open page in place, preserving drafts. Without a handler the page may reload.
 - `momoding.chat(text)` — opens the app's own Momoding (you) over the app, with `text` in the
   person's box.
 - `momoding.on('notification', async n => …)` — what arrives on the phone for the app: a text or
@@ -91,13 +96,39 @@ On the phone and in your browser alike, every page of the app has:
   name in the share sheet (`s.text`, `s.subject`, `s.image` as a data URL). Offer it with
   `"momoding": {"share": true}` in `manifest.json` when sharing into the app makes sense (a
   screenshot of a bill into the ledger, a link into a reading list). The app opens to take it.
-- `momoding.widget({title, value, lines, color})` — what the app's home-screen widget shows: a
-  title, one big value, up to three short lines. Set it whenever what matters at a glance
-  changes, including in an `on` handler (a text came in, today's total moved). Once it has
-  something to show, the app's card in the chat offers the person its widget.
+- `momoding.widget({title, value, lines, color})` — for an app without a `widget.html` (below):
+  its widget as a title, one big value and up to three short lines.
 - `momoding.app` (`name`, `title`), `momoding.device` (`dark`, `language`), `momoding.preview`
   (true in your browser).
 - `console.*` and uncaught errors go to `.momoding/log`.
+
+## Its widget
+
+`widget.html` in the folder is the app's home-screen widget: that page, drawn the size the
+person gives the widget, in light and in dark (`prefers-color-scheme`), the home screen showing
+the one the phone is in. Make it whatever is worth a glance or a tap for this app, built like the
+rest of the app.
+
+- Draw from `momoding.store`. Loading the page is read-only and can happen many times. Keep
+  libraries, fonts and images in the folder. A resize, data change or theme change needs no new work.
+- For fresh data register `momoding.on('refresh', async () => { ... })` on widget.html. It runs
+  on first placement and about every half hour while installed, once per app across sizes and themes.
+  Use `momoding.http`, allowed phone commands or `momoding.ask` there if needed. Reuse answers for
+  unchanged inputs. Save a successful result in the store. Keep the last good result on failure.
+- On Android 12+ a button runs its own click handler, then the widget redraws. Give it a stable
+  id or data-widget-key (for a list include the item's permanent ID). Store changes to keep them.
+  A text or search input opens a system-style field. On confirmation its input and change events
+  fire with the entered text (up to 500 characters). Use one handler and label the destination.
+  Links to pages in this app open those pages. Tapping elsewhere opens the app, as does any tap
+  on older phones. Keep actions that need confirmation in the app.
+- On Android 12+ a fixed-height `data-widget-list` element with plain text children scrolls
+  on the home screen (up to 50 rows). A `<time datetime="…" data-widget-timer="up">` counts
+  from an ISO timestamp ("down" counts toward it, then past it). Give these elements their own
+  space, solid text color and useful fallback content for the preview and older phones.
+  Android draws these in its own typeface. Keep interactive rows in normal HTML.
+- `momoding-app look --widget` shows three sizes in light and dark from saved data without
+  running refresh or clicking anything. Look at it when you change the widget.
+- Once it exists, the app's card in the chat offers the person its widget.
 
 ## The phone
 

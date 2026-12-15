@@ -48,6 +48,4 @@
          still per-URI and read-only, and the provider is not exported. An
          external-path would cover internal storage only, not SD cards. -->
     <root-path name="device-storage" path="storage/" />
-    <!-- momoding: Momoding Apps' widgets as drawn (AppWidget), read by the launcher through a per-file grant -->
-    <files-path name="widgets" path="momoding-app-data/widgets/" />
 </paths>

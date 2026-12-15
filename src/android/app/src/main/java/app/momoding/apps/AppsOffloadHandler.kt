@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit
 class AppsOffloadHandler(private val context: Context) : NativeOffloadHandler {
 
     override fun handle(request: NativeOffloadRequest): NativeOffloadResult {
-        val args = OffloadArgs(request.argv.drop(1))
+        val args = OffloadArgs(request.argv.drop(1), booleanFlags = setOf("widget"))
         return runCatching {
             when (val sub = args.positional.firstOrNull()) {
                 null, "help", "--help", "-h" -> NativeOffloadResult(0, HELP)
@@ -39,7 +39,8 @@ class AppsOffloadHandler(private val context: Context) : NativeOffloadHandler {
                 "tell", "done", "progress" -> NativeOffloadResult(2, "momoding-app $sub: work for a Momoding is a task now — momoding-task --help\n")
                 "suggest" -> suggest(args, request)
                 "list" -> list()
-                "look", "tap", "swipe", "type" -> screen(sub, args, request)
+                "look" -> if (args.hasFlag("widget")) widget(args, request) else screen(sub, args, request)
+                "tap", "swipe", "type" -> screen(sub, args, request)
                 else -> NativeOffloadResult(2, "momoding-app: unknown subcommand '$sub'\n$HELP")
             }
         }.getOrElse { NativeOffloadResult(2, "momoding-app: ${it.message}\n") }
@@ -86,13 +87,8 @@ class AppsOffloadHandler(private val context: Context) : NativeOffloadHandler {
 
     /** Its app on the phone as the person sees it, and a finger on it: for checking the work where it is used. */
     private fun screen(sub: String, args: OffloadArgs, request: NativeOffloadRequest): NativeOffloadResult {
-        val mine = request.sessionId?.let { MoApps.ofSession(context, it) }
-        // an app's Momoding sees its own app; Momoding itself names the one it means
-        val first = args.positional.getOrNull(1)
-        val other = first?.let { MoApps.get(context, it) }
-        if (mine != null && other != null && other.name != mine.name) throw IllegalArgumentException("an app's Momoding sees its own app only (${mine.name})")
-        val app = mine ?: other ?: throw IllegalArgumentException("which app? momoding-app $sub <name> … (momoding-app list)")
-        val rest = args.positional.drop(if (first == app.name) 2 else 1)
+        val app = seen(sub, args, request)
+        val rest = args.positional.drop(if (args.positional.getOrNull(1) == app.name) 2 else 1)
         fun n(i: Int) = rest.getOrNull(i)?.toFloatOrNull() ?: throw IllegalArgumentException("momoding-app $sub: pixel numbers as in the picture from look\n$HELP")
         return runBlocking {
             val stage = stage(app)
@@ -119,6 +115,25 @@ class AppsOffloadHandler(private val context: Context) : NativeOffloadHandler {
                 }
             }
         }
+    }
+
+    /** The app looked at: an app's Momoding sees its own; Momoding itself names the one it means. */
+    private fun seen(sub: String, args: OffloadArgs, request: NativeOffloadRequest): MoApps.App {
+        val mine = request.sessionId?.let { MoApps.ofSession(context, it) }
+        val other = args.positional.getOrNull(1)?.let { MoApps.get(context, it) }
+        if (mine != null && other != null && other.name != mine.name) throw IllegalArgumentException("an app's Momoding sees its own app only (${mine.name})")
+        return mine ?: other ?: throw IllegalArgumentException("which app? momoding-app $sub <name> … (momoding-app list)")
+    }
+
+    /** Its widget as the home screen shows it, in the usual sizes, light and dark. */
+    private fun widget(args: OffloadArgs, request: NativeOffloadRequest): NativeOffloadResult {
+        val app = seen("look --widget", args, request)
+        if (!WidgetShot.has(app)) throw IllegalStateException("${app.linuxDir}/${WidgetShot.PAGE} does not exist yet: it is the app's widget")
+        val sheet = runBlocking { withContext(Dispatchers.Main) { WidgetShot.sheet(context, app) } }
+        val file = java.io.File(app.platform, "look-widget.png")
+        file.outputStream().use { sheet.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        return ok(JSONObject().put("picture", "${app.linuxDir}/.momoding/look-widget.png")
+            .put("note", "Look at it with read_image: small (2×2), medium (4×2) and large (4×4) from left to right, light on top and dark below, as the home screen shows them."))
     }
 
     /**
@@ -180,6 +195,7 @@ class AppsOffloadHandler(private val context: Context) : NativeOffloadHandler {
             screen if they have it open, else where no one sees it, so they are never interrupted
             (Momoding itself names the app: look <name>):
               look                 a picture of it now, with what Momoding shows over it
+              look --widget        its widget (widget.html) in the usual sizes, light and dark
               tap <x> <y> [--ms N] a finger on the page, in the picture's pixels (--ms 800: press and
                                    hold); what Momoding shows over it is the person's to answer
               swipe <x1> <y1> <x2> <y2> [--ms N]

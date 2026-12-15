@@ -37,17 +37,27 @@ object AppPage {
      * widget): served from its folder, `momoding` bound on [mode]'s terms, links out going nowhere.
      */
     @android.annotation.SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    fun unattended(context: android.content.Context, app: MoApps.App, mode: AppBridge.Mode = AppBridge.Mode.BACKGROUND): Pair<android.webkit.WebView, AppBridge> {
+    fun unattended(context: android.content.Context, app: MoApps.App, mode: AppBridge.Mode = AppBridge.Mode.BACKGROUND,
+                   widget: WidgetState? = null): Pair<android.webkit.WebView, AppBridge> {
         val wv = android.webkit.WebView(context)
-        val bridge = AppBridge(context, wv, mode)
+        val bridge = AppBridge(context, wv, mode, widget)
         wv.settings.javaScriptEnabled = true
-        wv.settings.domStorageEnabled = true
+        wv.settings.domStorageEnabled = widget == null
         wv.settings.allowFileAccess = false
         wv.settings.allowContentAccess = false
         wv.addJavascriptInterface(bridge, AppBridge.JS_NAME)
         wv.webViewClient = object : android.webkit.WebViewClient() {
             override fun shouldInterceptRequest(view: android.webkit.WebView, request: android.webkit.WebResourceRequest): WebResourceResponse? =
-                if (request.url.host == MoAppActivity.HOST) respond(app, request.url.path.orEmpty()) else null
+                when {
+                    request.url.host == MoAppActivity.HOST -> respond(app, request.url.path.orEmpty())?.also { response ->
+                        if (widget != null && response.mimeType == "text/html") {
+                            response.responseHeaders = response.responseHeaders + ("Content-Security-Policy" to
+                                "default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self'; frame-src 'none'; worker-src 'none'; form-action 'none'")
+                        }
+                    }
+                    widget != null -> notFound()
+                    else -> null
+                }
             override fun shouldOverrideUrlLoading(view: android.webkit.WebView, request: android.webkit.WebResourceRequest) = true // nowhere to go
         }
         return wv to bridge
