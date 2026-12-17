@@ -36,6 +36,9 @@ class MinisAccessibilityService : AccessibilityService() {
         @Volatile
         private var _instance: MinisAccessibilityService? = null
 
+        private val bound = kotlinx.coroutines.flow.MutableStateFlow(false)
+        internal val connected: kotlinx.coroutines.flow.StateFlow<Boolean> = bound
+
         fun getInstance(): MinisAccessibilityService? = _instance
     }
 
@@ -61,6 +64,7 @@ class MinisAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         _instance = this
+        bound.value = true
         // [T-android-a11y-miui-service-failure] Breadcrumb on (re)bind. On OEM
         // ROMs (MIUI etc.) the system kills + rebinds this service repeatedly,
         // surfacing "此服务出现故障"; a connect log lets us correlate a degraded
@@ -82,6 +86,7 @@ class MinisAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        app.momoding.live.LiveService.active?.onWindowEvent(event)
         app.momoding.hands.HandsDisplay.onEvent(this, event) // momoding: no keyboard for the hands' hidden display
         val rec = RecordedEvent(
             type = AccessibilityEvent.eventTypeToString(event.eventType),
@@ -98,12 +103,17 @@ class MinisAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
+        app.momoding.live.LiveService.stop()
         AppLogger.info(TAG, "service interrupted")
     }
 
     override fun onDestroy() {
+        app.momoding.live.LiveService.stop()
         super.onDestroy()
-        if (_instance === this) _instance = null
+        if (_instance === this) {
+            _instance = null
+            bound.value = false
+        }
         eventRing.clear()
         nodeRegistry.clear()
         eventListeners.clear()

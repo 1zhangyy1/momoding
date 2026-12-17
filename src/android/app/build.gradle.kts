@@ -22,6 +22,8 @@ val appCustomization = Properties().apply {
 fun customizationValue(key: String): String =
     (appCustomization.getProperty(key) ?: "").replace("\"", "\\\"")
 
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
 android {
     namespace = "com.openminis.app"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
@@ -144,10 +146,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -197,6 +195,8 @@ android {
 // migration chain has no automated check and only a real device install can
 // catch a break.
 ksp {
+    // Preserve the existing Java DAO generation when switching to KSP2.
+    arg("room.generateKotlin", "false")
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
@@ -305,6 +305,9 @@ androidComponents {
 }
 
 dependencies {
+    // Skydive: Joyride's local protocol runtime and media transport.
+    implementation("io.github.dokar3:quickjs-kt-android:1.0.3")
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
     // Compose BOM
     val composeBom = platform("androidx.compose:compose-bom:2025.09.00")
     implementation(composeBom)
@@ -318,7 +321,7 @@ dependencies {
     //
     // 1.2.0, not the newer 1.3.0: 1.3.0 hard-requires compileSdk 37 AND
     // Android Gradle Plugin 9.1.0, and this module is on compileSdk 36 /
-    // AGP 8.7.3 — it fails at configuration time, not with a warning. Moving
+    // AGP 8.13.2 — it fails at configuration time, not with a warning. Moving
     // either is a separate, much larger change. 1.2.0 is stable and carries
     // NavigableListDetailPaneScaffold, which is all this needs.
     //
@@ -345,10 +348,11 @@ dependencies {
     // Navigation
     implementation("androidx.navigation:navigation-compose:2.8.5")
 
-    // Room
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    ksp("androidx.room:room-compiler:2.6.1")
+    // Room 2.7 adds KSP2 support. Keep the runtime, processor and migration tests aligned.
+    val roomVersion = "2.7.2"
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
+    ksp("androidx.room:room-compiler:$roomVersion")
 
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
@@ -429,7 +433,7 @@ dependencies {
     // [T-android-downgrade-compat] MigrationTestHelper replays the committed
     // schema json to prove every migration — upgrade AND the no-op downgrade —
     // still lands on the schema the entities expect.
-    androidTestImplementation("androidx.room:room-testing:2.6.1")
+    androidTestImplementation("androidx.room:room-testing:$roomVersion")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:rules:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

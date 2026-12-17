@@ -183,6 +183,7 @@ object DeepLinkHandler {
             "usage", "usage-stats", "usage_stats" ->
                 DeepLinkAction.OpenSettingsScreen(Routes.USAGE_STATS)
             "skills" -> DeepLinkAction.OpenSettingsScreen(Routes.SKILLS)
+            "skydive" -> DeepLinkAction.OpenSettingsScreen(app.momoding.live.ROUTE_SKYDIVE)
             "hands", "screen" -> DeepLinkAction.OpenSettingsScreen(app.momoding.ui.hands.ROUTE_HANDS) // momoding
             "advanced" -> DeepLinkAction.OpenSettingsScreen(Routes.SHIZUKU) // momoding: the three steps of advanced access
             "first-run" -> DeepLinkAction.OpenSettingsScreen(app.momoding.onboarding.ROUTE_FIRST_RUN) // momoding: walkthroughs

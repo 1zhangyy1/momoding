@@ -31,10 +31,16 @@ RealTimeCutVADLibrary (and its Android counterpart below) bundles [ONNX Runtime]
 
 Transitive packages (pinned in `Package.resolved`), all **Apache-2.0**, maintained by Apple / the Swift Server Workgroup: `async-http-client`, `swift-algorithms`, `swift-asn1`, `swift-async-algorithms`, `swift-atomics`, `swift-certificates`, `swift-collections`, `swift-crypto`, `swift-distributed-tracing`, `swift-http-structured-headers`, `swift-http-types`, `swift-log`, `swift-nio` (+ `-extras`, `-http2`, `-ssl`, `-transport-services`), `swift-numerics`, `swift-service-context`, `swift-service-lifecycle`, `swift-system`.
 
+## Skydive
+
+The Android client adapts [Joyride](https://github.com/fundotinc/joyride/tree/690d633) at `690d633`. The [MIT notice](src/android/app/src/main/assets/skydive/LICENSE.txt) ships with the runtime.
+
 ## Android — Gradle dependencies
 
 | Library | Version | License |
 |---|---|---|
+| [WebRTC Android](https://github.com/webrtc-sdk/android) | 150.7871.10 | **BSD-3-Clause** |
+| [quickjs-kt](https://github.com/dokar3/quickjs-kt) | 1.0.3 | **Apache-2.0** |
 | AndroidX / Jetpack (Compose BOM 2025.09.00, core-ktx, lifecycle, activity, navigation, Room, DataStore, security-crypto, browser, webkit, exifinterface) | see `app/build.gradle.kts` | **Apache-2.0** (Google / AOSP) |
 | OkHttp + okhttp-sse | 4.12.0 | **Apache-2.0** |
 | kotlinx-serialization-json | 1.7.3 | **Apache-2.0** |

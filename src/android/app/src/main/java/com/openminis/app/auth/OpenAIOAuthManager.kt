@@ -48,13 +48,13 @@ class OpenAIOAuthManager(context: Context, instanceId: String) : OAuthManager(co
      * Perform the full OAuth login flow.
      * Returns the access token. Throws on failure.
      */
-    suspend fun performLogin(context: Context): String {
+    suspend fun performLogin(context: Context, selectAccount: Boolean = false): String {
         AppLogger.info(TAG, "=== OAuth login started (instance=$instanceId) ===")
 
         loginCallbackServer?.stop()
         loginCallbackServer = null
 
-        val authUrl = buildAuthorizationUrl()
+        val authUrl = buildAuthorizationUrl() + if (selectAccount) "&prompt=select_account" else ""
         // [T-android-oauth-log-redact] Mask code_challenge and state (length +
         // prefix still lets a diagnostician match state against the callback);
         // scope, redirect_uri and client_id stay readable.
@@ -97,9 +97,7 @@ class OpenAIOAuthManager(context: Context, instanceId: String) : OAuthManager(co
                 TAG,
                 "callback received: codeLen=${code.length} state=${OAuthLogRedaction.secret(state)} expected=${OAuthLogRedaction.secret(expectedState)} match=$stateMatches",
             )
-            if (!stateMatches) {
-                AppLogger.warning(TAG, "state mismatch — proceeding anyway to mirror prior behaviour")
-            }
+            check(stateMatches) { "OAuth state mismatch. Please sign in again." }
 
             // Step 2: Exchange code for tokens (JSON body, matching iOS CodexOAuthManager)
             // [T-android-oauth-foreground-exchange] The callback lands while the

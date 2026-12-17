@@ -86,6 +86,7 @@ class HomeLinks(
     val screenModel: () -> Unit,
     val advanced: () -> Unit,
     val hands: () -> Unit,
+    val skydive: () -> Unit,
     val otherPermissions: () -> Unit,
     val routines: () -> Unit,
     val memory: () -> Unit,
@@ -107,6 +108,10 @@ fun AssistantScreen(links: HomeLinks, onBack: () -> Unit) {
         IconButton(onClick = links.settings) { Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title)) }
     }) {
         Who(links.persona, links.identity)
+        SettingsSection {
+            SettingsRow("Skydive", subtitle = stringResource(R.string.mo_live_summary),
+                logo = R.drawable.skydive_cursor, onClick = links.skydive, showDivider = false)
+        }
         Models(links)
         Permissions(links)
         Apps(tick)

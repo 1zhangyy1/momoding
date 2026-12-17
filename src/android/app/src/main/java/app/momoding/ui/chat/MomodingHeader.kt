@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -62,14 +63,14 @@ fun MomodingHeader(sessionId: String? = null) {
     }
     var listOpen by remember { androidx.compose.runtime.mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             // the main Momoding's face and name open its own page; a Bot's (and the arrow) open the list
             val openHome = if (ownApp == null) ({
                 runCatching { context.startActivity(app.momoding.deeplink.OwnScheme.intent(context, android.net.Uri.parse("minis://settings/home"), 0)) }
                 Unit
             }) else null
             Row(
-                Modifier.clip(RoundedCornerShape(Design.Radius.Press)).clickable(onClickLabel = stringResource(if (openHome != null) R.string.mo_home_open else R.string.mo_bots_switch)) {
+                Modifier.weight(1f, fill = false).clip(RoundedCornerShape(Design.Radius.Press)).clickable(onClickLabel = stringResource(if (openHome != null) R.string.mo_home_open else R.string.mo_bots_switch)) {
                     openHome?.invoke() ?: run { listOpen = !listOpen }
                 },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -84,6 +85,20 @@ fun MomodingHeader(sessionId: String? = null) {
                         fontSize = Design.Size.Title, lineHeight = Design.Line.Caption, fontWeight = FontWeight.SemiBold, color = ChatColors.primaryText, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, style = NO_FONT_PAD, modifier = Modifier.weight(1f, fill = false),
                     )
+                }
+            }
+            if (ownApp == null) {
+                Box(Modifier.padding(start = 8.dp).height(48.dp).clip(CircleShape).clickable {
+                    context.startActivity(app.momoding.deeplink.OwnScheme.intent(
+                        context, android.net.Uri.parse("minis://settings/skydive"), 0))
+                }, contentAlignment = Alignment.Center) {
+                    Row(Modifier.background(Tones.actionText.copy(alpha = .10f), CircleShape)
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Image(painterResource(R.drawable.skydive_cursor), null, Modifier.size(19.dp))
+                        Text("Skydive", fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium,
+                            color = Tones.actionText, maxLines = 1, style = NO_FONT_PAD)
+                    }
                 }
             }
             BotList(listOpen, sessionId) { listOpen = false }

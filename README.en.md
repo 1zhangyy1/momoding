@@ -27,9 +27,21 @@ Each app has its own Bot. Ask it for changes as you use the app.</p>
 
 <p align="center"><sub>Screenshots from an Android emulator with the English interface (DeepSeek V4.1 Flash); the train app and photo album screens are illustrations.</sub></p>
 
-> **Current version: 1.0.16, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
+> **Current version: 1.0.17, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
 
-## New in 1.0.16 · Interactive home screen widgets
+## New in 1.0.17 · Skydive (experimental)
+
+Open Calculator and say “Tap seven.” Watch the green cursor to see where Skydive is about to tap.
+
+1. Tap **Skydive** next to Momoding in the main chat or open it from the Assistant page. Sign in with a ChatGPT account that has Skydive access. An API key alone won’t work.
+2. Follow the prompts to enable accessibility and screen control. **Test connection** checks whether a session can start without sharing your screen or microphone.
+3. To try voice control, start Skydive and allow microphone and full-screen sharing. OpenAI receives both, including any visible notifications. Stop from the floating control or notification at any time. Sessions end after ten minutes.
+
+Requires Android 14+ and hardware H.264 encoding. This independent integration follows [Joyride](https://github.com/fundotinc/joyride) in reporting macOS during setup. The service may reject connections or change without notice.
+
+[Release notes](docs/releases/1.0.17.md) · [Download 1.0.17](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.17)
+
+### 1.0.16 · Interactive home screen widgets
 
 > “Make me a packing list with a widget so I can check things off as I pack.”
 
@@ -167,6 +179,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 - **There's no Momoding account and no Momoding server.** Chats, memory, small-app data, rules and routines are stored on your phone.
 - **Your model API key is stored encrypted on the phone** and is only used to call the provider you picked.
 - **It is not offline, though.** For the model to understand a request, the conversation and whatever Momoding reads while working on it (a calendar entry, a web page) are sent to **the model provider you chose**. Which provider gets that data is up to you.
+- **Skydive (experimental)** sends your entire screen, including visible notifications, and microphone audio to OpenAI during sharing. It can operate other apps. Keep passwords, payments and private content off screen.
 - **When it looks something up on the web**, the search words go to Exa, a free search service; pages it reads are fetched by the phone directly from the site.
 - **No analytics, ads or third-party tracking SDKs.**
 
@@ -177,7 +190,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 3. Type your first request, or tap one of the examples on the empty chat.
 4. To let it change settings, manage apps and work on the hidden screen: tap its face at the top of a chat → Permissions → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
 
-> **Updating to 1.0.16:** Official versions 1.0.1–1.0.15 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
+> **Updating to 1.0.17:** Official versions 1.0.1–1.0.16 can be updated in place, keeping your data. Version 0.1.0-alpha and early test builds signed with a different key cannot be updated in place; back up the data you need before removing an incompatible build.
 
 ## Build from source
 

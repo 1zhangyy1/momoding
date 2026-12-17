@@ -1301,7 +1301,15 @@ fun AppNavigation(
         composable(app.momoding.ui.guard.ROUTE_RULES) { // momoding: remembered approvals
             app.momoding.ui.guard.RulesScreen(onBack = { navController.safePopBackStack() })
         }
-        // momoding: the phone's screen as a hand — the switch, what it needs, the screen model
+        // Voice control has its own setup page and shares the Hands permission.
+        composable(app.momoding.live.ROUTE_SKYDIVE) {
+            app.momoding.live.SkydiveScreen(
+                onBack = { navController.safePopBackStack() },
+                onAccount = { id ->
+                    navController.safeNavigate(id?.let { Routes.providerDetail(it) } ?: Routes.PROVIDER_LIST)
+                },
+            )
+        }
         composable(app.momoding.ui.hands.ROUTE_HANDS) {
             app.momoding.ui.hands.HandsScreen(
                 onBack = { navController.safePopBackStack() },
@@ -1409,6 +1417,7 @@ fun AppNavigation(
                     screenModel = go(app.momoding.ui.hands.ROUTE_HANDS),
                     advanced = go(Routes.SHIZUKU),
                     hands = go(app.momoding.ui.hands.ROUTE_HANDS),
+                    skydive = go(app.momoding.live.ROUTE_SKYDIVE),
                     otherPermissions = go(app.momoding.ui.home.ROUTE_OTHER_PERMISSIONS),
                     routines = go(Routes.SCHEDULED_TASKS),
                     memory = go(Routes.MEMORY),

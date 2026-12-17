@@ -38,7 +38,10 @@ object Hands {
     private fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun enabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, false)
-    fun setEnabled(context: Context, on: Boolean) { prefs(context).edit().putBoolean(KEY_ENABLED, on).apply() }
+    fun setEnabled(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, on).apply()
+        if (!on) app.momoding.live.LiveService.stop()
+    }
 
     /** The switch as a flow: the current value, then every change, wherever it is made. */
     fun enabledFlow(context: Context): Flow<Boolean> = callbackFlow {
@@ -215,7 +218,9 @@ object Hands {
     @Volatile internal var current: HandsOperator? = null
 
     /** Ends the run in progress after the action in flight; a no-op when none. */
-    fun stopCurrent(reason: String = "stopped from the app") { current?.stopTask(reason) }
+    fun stopCurrent(reason: String = "stopped from the app") {
+        current?.stopTask(reason) ?: app.momoding.live.LiveService.stop()
+    }
 
     // ── what the agent is told ─────────────────────────────────────────────
 

@@ -30,11 +30,30 @@ class ChildSessionMigrationTest {
     )
 
     @Test
+    fun currentRuntimeReopensExistingV16AndKeepsHistory() {
+        helper.createDatabase(dbName, 16).use { db ->
+            db.execSQL("INSERT INTO sessions (id, model_id, created_at, updated_at, memory_enabled, edit_count, parent_session_id) VALUES ('child', 'm', 1, 1, 1, 0, 'parent')")
+            db.execSQL("INSERT INTO messages (id, session_id, role, parts_json, created_at, sort_order, stream_interrupt_count) VALUES ('msg', 'child', 'user', '[]', 1, 0, 0)")
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val room = androidx.room.Room.databaseBuilder(context, AppDatabase::class.java, dbName).build()
+        try {
+            val db = room.openHelper.writableDatabase
+            db.query("SELECT parent_session_id FROM sessions JOIN messages ON sessions.id = messages.session_id WHERE messages.id = 'msg'").use { rows ->
+                assertTrue(rows.moveToFirst())
+                assertEquals("parent", rows.getString(0))
+            }
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
     fun upgrade12to13_existingRowsReadNullParent() {
         helper.createDatabase(dbName, 12).use { db ->
             db.execSQL(
-                "INSERT INTO sessions (id, title, model_id, created_at, updated_at, memory_enabled) " +
-                    "VALUES ('s1', 'top', 'm', 1, 1, 1)"
+                "INSERT INTO sessions (id, title, model_id, created_at, updated_at, edit_count, memory_enabled) " +
+                    "VALUES ('s1', 'top', 'm', 1, 1, 0, 1)"
             )
         }
         helper.runMigrationsAndValidate(dbName, 13, true, AppDatabase.MIGRATION_12_13).use { db ->
@@ -49,8 +68,8 @@ class ChildSessionMigrationTest {
     fun downgrade13to12_keepsChildColumnsAndValues() {
         helper.createDatabase(dbName, 13).use { db ->
             db.execSQL(
-                "INSERT INTO sessions (id, title, model_id, created_at, updated_at, memory_enabled, parent_session_id, parent_tool_use_id) " +
-                    "VALUES ('c1', 'Helper · x', 'm', 1, 1, 0, 'p1', 'tu1')"
+                "INSERT INTO sessions (id, title, model_id, created_at, updated_at, edit_count, memory_enabled, parent_session_id, parent_tool_use_id) " +
+                    "VALUES ('c1', 'Helper · x', 'm', 1, 1, 0, 0, 'p1', 'tu1')"
             )
         }
         helper.runMigrationsAndValidate(dbName, 12, true, AppDatabase.MIGRATION_13_12).use { db ->

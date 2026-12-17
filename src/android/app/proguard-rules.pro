@@ -36,3 +36,11 @@
 
 # momoding: the resident phone shell is started by name with app_process (app.momoding.phone.ShellServer)
 -keep class app.momoding.phone.ShellServer { public static void main(java.lang.String[]); }
+
+# WebRTC native callbacks look up the SDK classes and methods by name.
+-keep class org.webrtc.** { *; }
+-keep class org.jni_zero.** { private static <methods>; }
+
+# QuickJS JNI recognizes void Kotlin callback results by the literal name kotlin.Unit.
+# Renaming Unit breaks the first timer callback during Skydive session startup.
+-keepnames class kotlin.Unit

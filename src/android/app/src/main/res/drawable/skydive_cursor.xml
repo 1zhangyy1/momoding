@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp" android:height="44dp"
+    android:viewportWidth="44" android:viewportHeight="44"
+    android:autoMirrored="false">
+    <!-- The upper-left tip is also the gesture hotspot (4, 4). -->
+    <path android:fillColor="#58AD16" android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2" android:strokeLineJoin="round"
+        android:pathData="M4,4 Q5,2.9 7.6,4 L38,16 Q42.5,18.1 38.2,21.6 L27,27 L21.6,38.2 Q18.1,42.5 16,38 L4,7.6 Q2.9,5 4,4 Z" />
+    <path android:fillColor="#2E7A12"
+        android:pathData="M6.2,5.9 L30,17.6 L38.6,18.2 Q40,19.2 37.5,20.7 L26.2,26.2 L19,22 Z" />
+    <path android:fillColor="#86CC29"
+        android:pathData="M5.2,6 L13.6,13 L19.1,38.1 Q18,38.7 16.9,36.8 Z" />
+    <path android:fillColor="#FFFDF4"
+        android:pathData="M12,12.5 L19.6,16.1 L26.8,14.8 Q30.6,20.9 27,24.2 Q24,26.9 19.6,29 Q15.2,30.9 14.3,26.3 Z" />
+    <path android:fillColor="#FFBC24" android:pathData="M12,12.5 L19.6,16.1 L12.9,18.5 Z" />
+    <path android:fillColor="#163916"
+        android:pathData="M17,21.4 a1.35,2.25 0,1 0,2.7 0 a1.35,2.25 0,1 0,-2.7 0 M22.3,20.4 a1.35,2.25 0,1 0,2.7 0 a1.35,2.25 0,1 0,-2.7 0" />
+</vector>
