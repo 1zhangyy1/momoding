@@ -39,8 +39,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // momoding: own numbering from 1.0.0 (1.0 preview); the update check compares x.y.z only
-        versionCode = 116
-        versionName = "1.0.16"
+        versionCode = 117
+        versionName = "1.0.17"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
