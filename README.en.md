@@ -29,17 +29,21 @@ Each app has its own Bot. Ask it for changes as you use the app.</p>
 
 > **Current version: 1.0.17, still moving fast.** Small apps from a chat, several Bots, trackable tasks and memory, and the whole phone: scripts against Android's API, system access and a hidden screen. Most polishing so far happened on an emulator and a few real phones; background reliability on heavily customised Android builds is still being tested. Please [open an issue](https://github.com/1zhangyy1/momoding/issues/new/choose) when something goes wrong.
 
-## New in 1.0.17 · Skydive (experimental)
+## New in 1.0.17 · ChatGPT’s Skydive on Android (experimental)
 
-Once sharing starts, open Calculator and say “Tap seven.” Watch the green cursor and check the result.
+**Momoding now includes an unofficial Android client for ChatGPT’s Skydive.** Skydive listens to your instructions, reads the screen and decides what to do next. Momoding streams your screen and microphone audio and performs the taps and swipes on your phone.
 
-> Skydive can operate other apps. Keep passwords, payments and private content off screen.
+Try asking it to make a chess move in Duolingo or turn a line of text into a draft card in Xiaohongshu (RedNote).
 
-1. Tap **Skydive** next to Momoding in the main chat or open it from the Assistant page. Sign in with a ChatGPT account that has Skydive access. An API key alone won’t work.
-2. Follow the prompts to enable accessibility and screen control. **Test connection** checks whether a session can start without sharing your screen or microphone.
-3. To try voice control, start Skydive and allow microphone and full-screen sharing. OpenAI receives both, including any visible notifications. Stop from the floating control or notification at any time. Sessions end after ten minutes.
+**Sign in with a ChatGPT account that has Skydive access.** No API key is needed. Your phone needs Android 14 or later and hardware H.264 encoding.
 
-Requires Android 14+ and hardware H.264 encoding. This independent integration follows [Joyride](https://github.com/fundotinc/joyride) in reporting macOS during setup. The service may reject connections or change without notice.
+> During sharing, OpenAI receives your microphone audio and your entire screen, including any notifications that appear. Skydive can operate other apps. Keep passwords, payments and private content off screen.
+
+1. Tap **Skydive** at the top of the main chat and sign in to ChatGPT. **Test connection** checks whether the service can create a session without sharing your screen or audio.
+2. Enable accessibility and screen control, start Skydive, then grant microphone and full-screen sharing permissions.
+3. Open an app and say what you want to do. Stop at any time from the floating control or notification. Sessions last up to 10 minutes.
+
+Following [Joyride](https://github.com/fundotinc/joyride), this integration identifies the platform as macOS when connecting. Even after sign-in, the service may reject or drop a connection.
 
 [Release notes](docs/releases/1.0.17.md) · [Download 1.0.17](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.17)
 
