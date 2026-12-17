@@ -31,7 +31,9 @@ Each app has its own Bot. Ask it for changes as you use the app.</p>
 
 ## New in 1.0.17 · Skydive (experimental)
 
-Open Calculator and say “Tap seven.” Watch the green cursor to see where Skydive is about to tap.
+Once sharing starts, open Calculator and say “Tap seven.” Watch the green cursor and check the result.
+
+> Skydive can operate other apps. Keep passwords, payments and private content off screen.
 
 1. Tap **Skydive** next to Momoding in the main chat or open it from the Assistant page. Sign in with a ChatGPT account that has Skydive access. An API key alone won’t work.
 2. Follow the prompts to enable accessibility and screen control. **Test connection** checks whether a session can start without sharing your screen or microphone.
