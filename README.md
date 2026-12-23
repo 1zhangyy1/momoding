@@ -9,7 +9,8 @@ Momoding 是开源的安卓个人 AI 助手。你可以让它设提醒、查资�
 每个小 App 都有自己的 Bot。用着想改，直接跟它说。</p>
 
 <p align="center">
-  <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>下载 APK</strong></a>
+  <a href="https://momoding.pages.dev/">官网与操作实录</a>
+  · <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>下载 APK</strong></a>
   · <a href="#三分钟上手">三分钟上手</a>
   · <a href="README.en.md">English</a>
 </p>

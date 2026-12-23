@@ -9,7 +9,8 @@ Momoding is an open-source AI assistant for Android. Set reminders, look things 
 Each mini app has its own Bot. Ask it for changes as you use the app.</p>
 
 <p align="center">
-  <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>Download the APK</strong></a>
+  <a href="https://momoding.pages.dev/en/">Website and demo</a>
+  · <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>Download the APK</strong></a>
   · <a href="#get-started">Get started</a>
   · <a href="README.md">简体中文</a>
 </p>
