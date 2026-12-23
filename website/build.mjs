@@ -5,16 +5,17 @@ import {
   copyFileSync,
   rmSync,
 } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { installPage, apk, version, mirror, size } from "./download.mjs";
 import { marked } from "marked";
 import { dirname, posix } from "node:path";
 
 const base = "https://momoding.pages.dev";
 const repo = "https://github.com/1zhangyy1/momoding";
-const apk = repo + "/releases/latest";
 const privacy = repo + "/blob/main/PRIVACY.md";
 const key = "47f4b5f29ce8495f8e6ef152b334417a"; // Public proof of host ownership for IndexNow.
 const guides = ["android-mini-app", "android-ai-widget", "skydive-android"];
-const pages = ["", ...guides];
+const pages = ["", ...guides, "download"];
 const url = (en, page = "") => (en ? "/en/" : "/") + (page ? page + "/" : "");
 const urls = [];
 const output = (path, text) => {
@@ -23,13 +24,28 @@ const output = (path, text) => {
 };
 rmSync("dist", { force: true, recursive: true });
 mkdirSync("dist");
-for (const file of [
-  "logo.png",
-  "kyoto-app.png",
-  "kyoto-widget.png",
-  "social-preview.jpg",
-])
-  copyFileSync("../docs/assets/" + file, "dist/" + file);
+// Bundle web variants without touching the source screenshots.
+const pictures = [
+  ["logo", 96],
+  ["kyoto-app", 540],
+  ["kyoto-widget", 720],
+];
+for (const [name, width] of pictures) {
+  execFileSync("cwebp", [
+    "-quiet",
+    "-resize",
+    String(width),
+    "0",
+    "-m",
+    "6",
+    "-q",
+    "90",
+    "../docs/assets/" + name + ".png",
+    "-o",
+    "dist/" + name + ".webp",
+  ]);
+}
+copyFileSync("../docs/assets/social-preview.jpg", "dist/social-preview.jpg");
 for (const file of ["site.css", "site.js", "kyoto.mp4", "_headers"])
   copyFileSync(file, "dist/" + file);
 
@@ -67,6 +83,12 @@ for (const en of [false, true]) {
       "Troubleshoot ChatGPT Skydive on Android with Momoding",
     ),
   ];
+  names.push(
+    t(
+      "Momoding 安卓版 APK 下载、安装与版本校验",
+      "Download the Android APK, check compatibility and install",
+    ),
+  );
   const desc = [
     t(
       "Momoding 是开源的安卓个人 AI 助手。用日常语言做一个小 App，放到手机桌面，再和负责它的 Bot 一起改。看京都打包清单的操作实录，下载 Android APK。",
@@ -85,16 +107,25 @@ for (const en of [false, true]) {
       "Check account access, Android version and hardware encoding for the unofficial integration. Test the connection before sharing your screen and microphone.",
     ),
   ];
+  desc.push(
+    t(
+      `下载 Momoding ${version} 安卓安装包，支持 64 位 ARM 手机，Android 8.0 起。提供 GitHub、Gitee 官方地址、文件校验值、升级说明和首次使用步骤。`,
+      `Download Momoding ${version} for 64-bit ARM Android phones from GitHub or Gitee. Check the APK checksum, device requirements, update path and first steps.`,
+    ),
+  );
   const short = [
     t("首页", "Home"),
     t("用一句话做小 App", "Build a mini app"),
     t("让桌面清单可以打勾", "Make a checklist widget"),
     t("在安卓上试用 Skydive", "Try Skydive on Android"),
   ];
-  const logo = `<a class="brand" href="${home}"><img src="/logo.png" width="30" height="39" alt="">Momoding</a>`;
+  short.push(t("下载与安装", "Download and setup"));
+  const setup = url(en, "download");
+  const logo = `<a class="brand" href="${home}"><img src="/logo.webp" width="30" height="39" alt="">Momoding</a>`;
   const download = `<a class="button" href="${apk}">${down}${t("下载 Android APK", "Download APK")}</a>`;
+  const installer = `<div class="setup"><a href="${setup}">${t("安装说明与版本校验", "Setup and checksums")}</a> · <a href="${mirror}">${t("国内下载（Gitee）", "Gitee mirror")}</a></div>`;
   const play = `<button class="watch" type="button"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="1.6"/><path fill="currentColor" d="m10 7 7 5-7 5Z"/></svg>${t("看 12 秒实录", "Watch 12s demo")}</button>`;
-  const demo = `<dialog aria-label="${t("京都清单实录", "Kyoto recording")}"><form method="dialog"><button aria-label="${t("关闭", "Close")}">×</button></form><video src="/kyoto.mp4" poster="/kyoto-widget.png" controls playsinline preload="none"></video><p>${t("京都打包清单 · Android 15 模拟器", "Kyoto packing list · Android 15 emulator")}<br>${t("开发版 1.0.15 · 无声录屏", "1.0.15 development build · Silent recording")}</p></dialog>`;
+  const demo = `<dialog aria-label="${t("京都清单实录", "Kyoto recording")}"><form method="dialog"><button aria-label="${t("关闭", "Close")}">×</button></form><video src="/kyoto.mp4" poster="/kyoto-widget.webp" controls playsinline preload="none"></video><p>${t("京都打包清单 · Android 15 模拟器", "Kyoto packing list · Android 15 emulator")}<br>${t("开发版 1.0.15 · 无声录屏", "1.0.15 development build · Silent recording")}</p></dialog>`;
   const cards = (skip) =>
     guides
       .map((page, j) =>
@@ -106,12 +137,13 @@ for (const en of [false, true]) {
   function landing() {
     return `<section class="hero"><div class="intro"><div class="kicker"><i></i>${t("开源 · 安卓个人 AI 助手", "Open-source AI assistant for Android")}</div>
   <h1>${t('说一句，<br>做个自己的<br class="mini"> <em>小 App</em>。', "Your own app,<br><em>in your words.</em>")}</h1>
-  <p>${t("告诉 Momoding 你想做什么。把做好的小 App 放到安卓桌面，用着想改，直接跟它的 Bot 说。", "Tell Momoding what you need. Put the mini app on your Android home screen. Each app has its own Bot, ready to make changes as you go.")}</p>
+  <p>${t("跟 Momoding 说「做个打包清单，放到桌面，装好一件就勾一件」。下次想加个功能，直接跟它的 Bot 说。", "Ask Momoding to build a packing list you can check off on your Android home screen. Want to change it later? Each mini app has its own Bot.")}</p>
   <div class="actions">${download}${play}</div>
-  <div class="note">${t("Android 8.0 及以上 · 自选模型服务，调用可能收费", "Android 8.0+ · Choose your AI provider. Usage fees may apply.")}</div></div>
-  <figure><div class="scene">${landscape}<img class="phone" width="1080" height="2400" fetchpriority="high" alt="${t("京都打包清单小 App，已装 4 件，共 34 件", "Kyoto packing mini app with 4 of 34 items packed")}" src="/kyoto-app.png"><div class="widget"><img src="/kyoto-widget.png" width="1080" height="2400" alt="${t("安卓桌面小组件显示同样的 4/34 进度", "Home screen widget showing the same 4/34 count")}"></div></div>
+  <div class="note">v${version} · ${size} · ${t("Android 8.0+ · 64 位 ARM", "Android 8.0+ · 64-bit ARM")}</div>${installer}</div>
+  <figure><div class="scene">${landscape}<img class="phone" width="540" height="1200" fetchpriority="high" alt="${t("京都打包清单小 App，已装 4 件，共 34 件", "Kyoto packing mini app with 4 of 34 items packed")}" src="/kyoto-app.webp"><div class="widget"><img src="/kyoto-widget.webp" width="720" height="1600" alt="${t("安卓桌面小组件显示同样的 4/34 进度", "Home screen widget showing the same 4/34 count")}"></div></div>
   <figcaption>${t("京都打包清单 · Android 15 模拟器实测", "Kyoto packing list · Android 15 emulator")}</figcaption></figure></section>
-  <section id="guides"><h2>${t("从一件小事开始", "Start with something small")}</h2>${cards()}</section>
+  <section id="guides"><h2>${t("从一件小事开始", "Start with something small")}</h2>
+  <p class="overview">${t("Momoding 是开源的安卓个人 AI 助手。一次性的事，比如设提醒、查资料，直接交给它。每天都要用的工具，做成自己的小 App 或桌面小组件。", "Momoding is an open-source AI assistant for Android. Ask it to set a reminder or look something up. For a task you repeat every day, build a mini app or an interactive home screen widget.")}</p>${cards()}</section>
   <section class="qa" id="faq"><h2>${t("安装前，先看看", "Before you install")}</h2>
   ${[
     [
@@ -158,6 +190,12 @@ for (const en of [false, true]) {
     const content = marked
       .parse(source)
       .replace(/src="\.\.\/assets\//g, 'src="/')
+      .replace(
+        /src="\/kyoto-(app|widget)\.png"/g,
+        (_, kind) =>
+          `loading="lazy" width="${kind === "app" ? 540 : 720}" height="${kind === "app" ? 1200 : 1600}" src="/kyoto-${kind}.webp"`,
+      )
+      .replaceAll('width="42%" ', "")
       .replace(/href="([^"]+)"/g, (match, link) => {
         if (link.startsWith("https://")) return match;
         const file = posix.normalize(posix.join("docs/guides", link));
@@ -165,25 +203,47 @@ for (const en of [false, true]) {
           return 'href="' + url(en, posix.basename(file).split(".")[0]) + '"';
         return 'href="' + repo + "/blob/main/" + file + '"';
       });
-    return `<article><div class="kicker"><a href="${home}#guides">${t("使用指南", "Guides")}</a>　/　0${i}</div><h1>${names[i]}</h1>
+    return `<article><div class="kicker"><a href="${home}#guides">${t("使用指南", "Guides")}</a>　/　${short[i]}</div><h1>${names[i]}</h1>
    ${i === 2 ? `<aside>${play}<p>${t("在 Android 15 模拟器里，先从小 App 勾一项，再从桌面勾一项。进度从 4/34 变成 6/34。录制使用 1.0.15 开发版。", "Watch the count go from 4/34 to 6/34 with one tap in the app and another on the widget. Recorded on an Android 15 emulator with a 1.0.15 development build.")}</p></aside>` : ""}
-   ${content}<div class="actions">${download}<a href="${repo}/blob/main/docs/guides/${filename}">${t("查看原文", "View source")} ${arrow}</a></div></article>
+   ${content}<div class="actions">${download}<a href="${repo}/blob/main/docs/guides/${filename}">${t("查看原文", "View source")} ${arrow}</a></div>${installer}</article>
    <section id="guides"><h2>${t("其他指南", "More guides")}</h2>${cards(page)}</section>`;
   }
   for (const [i, page] of pages.entries()) {
     const path = url(en, page),
       canonical = base + path;
     urls.push(canonical);
-    const title = names[i] + (i ? " · Momoding" : "");
+    const isDownload = page === "download";
+    const isGuide = i > 0 && !isDownload;
+    const title =
+      names[i] + (i && !names[i].includes("Momoding") ? " · Momoding" : "");
+    const site = {
+      "@type": "WebSite",
+      "@id": base + "/#website",
+      name: "Momoding",
+      url: base + "/",
+      inLanguage: ["en", "zh-Hans"],
+    };
+    const breadcrumb = {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Momoding",
+          item: base + home,
+        },
+        { "@type": "ListItem", position: 2, name: short[i], item: canonical },
+      ],
+    };
     const schema = {
-      "@context": "https://schema.org",
-      "@type": i ? "TechArticle" : "SoftwareApplication",
-      name: i ? names[i] : "Momoding",
+      "@id": canonical + (isGuide ? "#guide" : "#app"),
+      "@type": isGuide ? "TechArticle" : "SoftwareApplication",
+      name: isGuide ? names[i] : "Momoding",
       url: canonical,
       inLanguage: lang,
       description: desc[i],
       image: base + "/social-preview.jpg",
-      ...(i
+      ...(isGuide
         ? {
             headline: names[i],
             about: {
@@ -195,6 +255,10 @@ for (const en of [false, true]) {
           }
         : {
             operatingSystem: "Android 8.0+",
+            softwareVersion: version,
+            fileSize: size,
+            processorRequirements: "arm64-v8a",
+            releaseNotes: repo + "/releases/tag/v" + version,
             applicationCategory: "UtilitiesApplication",
             downloadUrl: apk,
             sameAs: [repo],
@@ -217,10 +281,10 @@ for (const en of [false, true]) {
             `<link rel="alternate" hreflang="${lang}" href="${base + url(isEN, page)}">`,
         )
         .join("")}
-<meta property="og:title" content="${title}"><meta property="og:description" content="${desc[i]}"><meta property="og:site_name" content="Momoding"><meta property="og:type" content="${i ? "article" : "website"}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${base}/social-preview.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/logo.png"><link rel="stylesheet" href="/site.css"><script type="application/ld+json">${JSON.stringify(schema)}</script><script src="/site.js" defer></script></head>
-<body><header>${logo}<nav><a href="${home}#guides">${t("使用指南", "Guides")}</a><a href="${repo}">GitHub ${arrow}</a><a class="lang" href="${url(!en, page)}" lang="${en ? "zh-Hans" : "en"}">${t("English", "中文")}</a></nav></header>
-<main>${i ? guide(page, i) : landing()}</main>${!i || i === 2 ? demo : ""}
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc[i]}"><meta property="og:site_name" content="Momoding"><meta property="og:type" content="${isGuide ? "article" : "website"}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${base}/social-preview.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}"><meta property="og:image:alt" content="${t("Momoding 安卓个人 AI 助手", "Momoding Android AI assistant")}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.webp"><link rel="stylesheet" href="/site.css"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": [schema, ...(i ? [breadcrumb] : [site])] })}</script><script src="/site.js" defer></script></head>
+<body><header>${logo}<nav><a href="${home}#guides">${t("使用指南", "Guides")}</a><a href="${setup}">${t("下载", "Download")}</a><a href="${repo}">GitHub ${arrow}</a><a class="lang" href="${url(!en, page)}" lang="${en ? "zh-Hans" : "en"}">${t("English", "中文")}</a></nav></header>
+<main>${isDownload ? installPage({ t, home, repo, button: download, cards }) : i ? guide(page, i) : landing()}</main>${!i || i === 2 ? demo : ""}
 <footer>${logo}<nav><a href="${repo}">GitHub</a><a href="${privacy}">${t("隐私说明", "Privacy")}</a><a href="${repo}/issues">${t("反馈", "Issues")}</a><a href="${repo}/blob/main/LICENSE">GPLv3</a></nav></footer></body></html>`,
     );
   }

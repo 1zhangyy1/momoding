@@ -11,6 +11,7 @@ Momoding 是开源的安卓个人 AI 助手。你可以让它设提醒、查资�
 <p align="center">
   <a href="https://momoding.pages.dev/">官网与操作实录</a>
   · <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>下载 APK</strong></a>
+  · <a href="CHANGELOG.md">版本记录</a>
   · <a href="#三分钟上手">三分钟上手</a>
   · <a href="README.en.md">English</a>
 </p>
@@ -26,7 +27,7 @@ Momoding 是开源的安卓个人 AI 助手。你可以让它设提醒、查资�
 
 | 想做的事 | 需要什么 |
 | --- | --- |
-| [做个喝水记录小 App](docs/guides/android-mini-app.md)，换了杯子再让 Bot 改成按毫升计量 | Android 8.0 及以上，接入模型服务。小 App 在 Momoding 里运行，也能从桌面快捷图标打开。 |
+| [做个喝水记录小 App](docs/guides/android-mini-app.md)，换了杯子再让 Bot 改成按毫升计量 | Android 8.0 及以上的 64 位 ARM 手机，接入模型服务。小 App 在 Momoding 里运行，也能从桌面快捷图标打开。 |
 | [在安卓桌面直接勾选打包清单](docs/guides/android-ai-widget.md)，打开清单也能看到进度 | 桌面交互需要 Android 12 及以上和支持小组件的桌面。旧版安卓点击后会打开小 App。 |
 | [在安卓上体验 ChatGPT Skydive](docs/guides/skydive-android.md) | 非官方实验功能，需要 Android 14 及以上、H.264 硬件编码和有 Skydive 权限的 ChatGPT 账号。开启共享后，整屏画面和麦克风声音会发给 OpenAI。 |
 
@@ -126,7 +127,7 @@ App 是你日常使用的界面，Bot 负责理解需求、维护和修改。App
 
 ## 三分钟上手
 
-1. 手机需要 **Android 8.0 或更高版本**。到 [Releases](https://github.com/1zhangyy1/momoding/releases/latest) 下载最新的 `.apk`，允许浏览器安装应用。
+1. 手机需要支持 **64 位 ARM（arm64-v8a）和 Android 8.0 或更高版本**。从[官网下载页](https://momoding.pages.dev/download/)选择 GitHub 或 Gitee，打开 `.apk`，按系统提示安装。
 2. 打开 Momoding，选一家模型服务，填入你的 API Key。首次使用预设了：
    **DeepSeek**（好用不贵）、**Kimi**、**通义千问**、**智谱 GLM**、**豆包**、**硅基流动**；也支持 OpenRouter、OpenAI、Claude、Gemini 等。
    选一家就会自动配好对话模型和看图模型。

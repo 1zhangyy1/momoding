@@ -9,7 +9,10 @@ Pack your passport and tap it on your home screen. The next item moves up. Open 
 ## Make a packing list
 
 1. Install Momoding, choose a model provider and enter your API key. Your provider receives the prompt and relevant context and may charge for usage. [Privacy details](../../PRIVACY.md)
-2. Try this in chat. “Make a packing list for four days in Kyoto. Group items by documents, clothes and electronics. Add a home screen widget showing progress and unpacked items. Tap a row to check it off. Use the same list in the mini app and widget.”
+2. Try this prompt in the main chat.
+
+   > Make a packing list for four days in Kyoto. Group items by documents, clothes and electronics. Add a home screen widget showing progress and unpacked items. Tap a row to check it off. Use the same list in the mini app and widget.
+
 3. Tap **Open** on the app card to try the list. Then tap **Add widget** and confirm in the launcher. **Add to home screen** adds a shortcut that opens the app.
 4. Check an item on the widget and look for it in the app. Check another in the app and go back to the home screen to see the count change.
 
@@ -22,6 +25,12 @@ Long-press an empty area of the home screen, open **Widgets**, add the Momoding 
 - **The launcher refuses the widget.** Momoding widgets are currently unsupported on OPPO and OnePlus phones running ColorOS. You can still use the mini app inside Momoding or add a shortcut where supported.
 
 ## One list in two places
+
+This was the exact prompt used for the recording. The prompt above adds more detail so you can adapt it.
+
+> Make a Kyoto packing list app with an interactive Android widget. Forest green and lime. English only.
+
+The Bot reported 51 steps in 4 minutes 27 seconds and returned 34 items in six groups. That was one run. The 12-second clip shows the finished checklist in use. Generation time varies with the model and task.
 
 <p>
   <img src="../assets/kyoto-widget.png" width="42%" alt="Kyoto home screen widget at 4 of 34 packed, with the transit card next" />

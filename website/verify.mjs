@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { apk, mirror, version, sha256, bytes, released } from "./download.mjs";
+
+const host = "https://momoding.pages.dev";
+const load = (file) => readFileSync("dist/" + file, "utf8");
+const sitemap = load("sitemap.xml");
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+  (match) => match[1],
+);
+const pages = new Set(locations);
+assert.equal(pages.size, locations.length);
+assert.ok(pages.has(host + "/download/") && pages.has(host + "/en/download/"));
+assert.ok(load("robots.txt").includes(host + "/sitemap.xml"));
+const titles = new Set(),
+  descriptions = new Set();
+for (const url of pages) {
+  const { pathname, origin } = new URL(url);
+  assert.equal(origin, host);
+  const html = load(pathname.slice(1) + "index.html");
+  const cn = pathname.replace(/^\/en\//, "/");
+  assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+  for (const [locale, path] of [
+    ["zh-Hans", cn],
+    ["en", "/en" + cn],
+    ["x-default", cn],
+  ]) {
+    assert.ok(
+      pages.has(host + path) &&
+        html.includes('hreflang="' + locale + '" href="' + host + path + '"'),
+    );
+  }
+  titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
+  descriptions.add(html.match(/name="description" content="([^"]+)"/)[1]);
+  assert.equal((html.match(/<h1>/g) || []).length, 1);
+  assert.ok(!html.includes("noindex"));
+  const schema = JSON.parse(
+    html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1],
+  );
+  assert.equal(schema["@graph"][0].url, url);
+  for (const [, target] of html.matchAll(/(?:href|src|poster)="([^"]+)"/g)) {
+    const local = new URL(target, url);
+    if (local.origin === host && !pages.has(host + local.pathname))
+      assert.ok(existsSync("dist" + local.pathname), target);
+  }
+  for (const href of [apk, mirror])
+    assert.ok(html.includes('href="' + href + '"'));
+  if (cn === "/download/")
+    assert.ok(html.includes(sha256) && html.includes(released));
+}
+assert.equal(titles.size, pages.size);
+assert.equal(descriptions.size, pages.size);
+console.log(pages.size, "pages verified");
+if (process.argv.includes("--release")) {
+  const res = await fetch(
+    "https://api.github.com/repos/1zhangyy1/momoding/releases/latest",
+    { headers: { "User-Agent": "Momoding-website-release-check" } },
+  );
+  assert.ok(res.ok, "Release check unavailable: HTTP " + res.status);
+  const latest = await res.json();
+  assert.equal(
+    latest.tag_name,
+    "v" + version,
+    "Review the new Android release before updating download.mjs",
+  );
+  const asset = latest.assets.find((a) => a.browser_download_url === apk);
+  assert.ok(asset, "APK link differs from the published asset");
+  assert.equal(asset.digest, "sha256:" + sha256);
+  assert.equal(asset.size, bytes);
+  assert.equal(latest.published_at.slice(0, 10), released);
+  console.log("GitHub release metadata verified:", version);
+}

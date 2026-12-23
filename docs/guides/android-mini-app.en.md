@@ -8,7 +8,7 @@ For example, make a counter you can open with one tap to see how much water you�
 
 ## Make a water tracker
 
-1. **Choose a model.** Install Momoding on Android 8.0 or later. Pick a provider such as DeepSeek or Kimi and enter your API key. Momoding is free and open source. Your provider may charge for model calls.
+1. **Choose a model.** Install Momoding on a 64-bit ARM phone running Android 8.0 or later. Pick a provider such as DeepSeek or Kimi and enter your API key. Momoding is free and open source. Your provider may charge for model calls.
 2. **Describe the first screen.** Try this prompt in the main chat.
 
    > Make a water tracker mini app. Show how many glasses I’ve had today out of eight. Give me two buttons, “Add a glass” and “Undo”. Start a new count at midnight and keep each day’s total.

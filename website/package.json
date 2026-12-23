@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node verify.mjs",
+    "check-release": "node verify.mjs --release"
   },
   "dependencies": {
     "marked": "17.0.5"

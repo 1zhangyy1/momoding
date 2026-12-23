@@ -11,6 +11,7 @@ Each mini app has its own Bot. Ask it for changes as you use the app.</p>
 <p align="center">
   <a href="https://momoding.pages.dev/en/">Website and demo</a>
   · <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>Download the APK</strong></a>
+  · <a href="CHANGELOG.md">Changelog</a>
   · <a href="#get-started">Get started</a>
   · <a href="README.md">简体中文</a>
 </p>
@@ -26,7 +27,7 @@ Each mini app has its own Bot. Ask it for changes as you use the app.</p>
 
 | Project | What you need |
 | --- | --- |
-| [Make a water tracker in chat](docs/guides/android-mini-app.en.md) and ask its Bot to change it later | Android 8.0+ and a model provider. The mini app runs inside Momoding, even from a home screen shortcut. |
+| [Make a water tracker in chat](docs/guides/android-mini-app.en.md) and ask its Bot to change it later | Android 8.0+ on a 64-bit ARM device and a model provider. The mini app runs inside Momoding, even from a home screen shortcut. |
 | [Check off a packing list on your home screen](docs/guides/android-ai-widget.en.md) | Android 12+ and a compatible launcher for interactive widgets. On older versions, a tap opens the mini app. |
 | [Try ChatGPT Skydive on Android](docs/guides/skydive-android.en.md) | Unofficial experiment. Requires Android 14+, hardware H.264 encoding and a ChatGPT account with Skydive access. Sharing sends your entire screen and microphone audio to OpenAI. |
 
@@ -126,7 +127,7 @@ Here, improving an app means a Bot changing its own small app. The Momoding host
 
 ## Get started
 
-1. You need **Android 8.0 or newer**. Download the latest `.apk` from [Releases](https://github.com/1zhangyy1/momoding/releases/latest) and allow your browser to install apps.
+1. Use a **64-bit ARM (arm64-v8a) phone with Android 8.0 or newer**. Choose GitHub or Gitee on the [download page](https://momoding.pages.dev/en/download/), open the `.apk` and follow the installation prompts.
 2. Open Momoding, pick a model provider and paste your API key. The first-run presets are DeepSeek, Kimi, Qwen, Zhipu GLM, Doubao and SiliconFlow. OpenRouter, OpenAI, Claude, Gemini and others also work. Picking a provider sets up both a chat model and a vision model.
 3. Type your first request, or tap one of the examples on the empty chat.
 4. To let it change settings, manage apps and work on the hidden screen: tap its face at the top of a chat → Permissions → **Advanced access**, then pair in three steps (Android 11+). Everything else works without it.
