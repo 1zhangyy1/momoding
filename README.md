@@ -5,7 +5,7 @@
 <h1 align="center">Momoding</h1>
 
 <p align="center"><strong>说一句，做个自己的小 App，放到手机桌面。</strong><br/>
-Momoding 是安卓上的开源个人 Agent，能替你办事，也能在对话里帮你做小 App。<br/>
+Momoding 是开源的安卓个人 AI 助手。你可以让它设提醒、查资料，也可以用一句话做个自己的小 App。<br/>
 每个小 App 都有自己的 Bot。用着想改，直接跟它说。</p>
 
 <p align="center">
@@ -20,6 +20,11 @@ Momoding 是安卓上的开源个人 Agent，能替你办事，也能在对话�
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
   <a href="https://github.com/1zhangyy1/momoding/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/1zhangyy1/momoding?style=social" /></a>
 </p>
+
+**从一个小工具开始**
+
+- [做个喝水记录小 App](docs/guides/android-mini-app.md) · 点一下记一杯，换了杯子再让它帮你算毫升数。
+- [做个能直接打勾的安卓桌面小组件](docs/guides/android-ai-widget.md) · 在桌面勾掉护照，打开打包清单也能看到。
 
 <p align="center">
   <img src="docs/assets/hero-zh.jpg" alt="Momoding：把你的手机变成 AI 手机" width="960" />
@@ -45,7 +50,7 @@ Momoding 是安卓上的开源个人 Agent，能替你办事，也能在对话�
 
 接入方式参考 [Joyride](https://github.com/fundotinc/joyride)，建连时将平台声明为 macOS。即使登录成功，服务也可能拒绝连接或中途断开。
 
-[完整更新记录](docs/releases/1.0.17.md) · [下载 1.0.17](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.17)
+[完整更新记录](docs/releases/1.0.17.md) · [下载 1.0.17](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.17) · [登录后连不上？检查账号、设备和共享权限](docs/guides/skydive-android.md)
 
 ### 1.0.16 · 能直接操作的桌面小组件
 
@@ -114,7 +119,7 @@ Momoding 是安卓上的开源个人 Agent，能替你办事，也能在对话�
 
 小 App 在 Momoding 内运行，可以添加手机桌面快捷入口。下次点图标就能用，不需要再找上次的生成结果；它不是独立安装的 APK。
 
-**小 App 与多 Bot 演示 · 32 秒，有声**
+**小 App 与多 Bot 示意视频 · 32 秒，有声**
 
 https://github.com/user-attachments/assets/23a38fc7-352b-4260-b561-b34490856553
 

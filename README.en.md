@@ -5,8 +5,8 @@
 <h1 align="center">Momoding</h1>
 
 <p align="center"><strong>Describe an app. Put it on your Android home screen.</strong><br/>
-Momoding is an open-source personal agent that handles everyday tasks and builds small apps from chat.<br/>
-Each app has its own Bot. Ask it for changes as you use the app.</p>
+Momoding is an open-source AI assistant for Android. Set reminders, look things up or describe a mini app you want to build.<br/>
+Each mini app has its own Bot. Ask it for changes as you use the app.</p>
 
 <p align="center">
   <a href="https://github.com/1zhangyy1/momoding/releases/latest"><strong>Download the APK</strong></a>
@@ -20,6 +20,11 @@ Each app has its own Bot. Ask it for changes as you use the app.</p>
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" />
   <a href="https://github.com/1zhangyy1/momoding/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/1zhangyy1/momoding?style=social" /></a>
 </p>
+
+**Try a project**
+
+- [Build a water tracker on your Android phone](docs/guides/android-mini-app.en.md). Log a glass with one tap, then ask the Bot to show milliliters too.
+- [Make an interactive Android home screen widget](docs/guides/android-ai-widget.en.md). Check off your passport on the widget and see it checked in the packing list.
 
 <p align="center">
   <img src="docs/assets/hero-en.jpg" alt="Momoding: turn your phone into an AI phone" width="960" />
@@ -45,7 +50,7 @@ Try asking it to make a chess move in Duolingo or turn a line of text into a dra
 
 Following [Joyride](https://github.com/fundotinc/joyride), this integration identifies the platform as macOS when connecting. Even after sign-in, the service may reject or drop a connection.
 
-[Release notes](docs/releases/1.0.17.md) · [Download 1.0.17](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.17)
+[Release notes](docs/releases/1.0.17.md) · [Download 1.0.17](https://github.com/1zhangyy1/momoding/releases/tag/v1.0.17) · [Troubleshoot Skydive on Android](docs/guides/skydive-android.en.md)
 
 ### 1.0.16 · Interactive home screen widgets
 
@@ -114,7 +119,7 @@ Try an idea like “make a 3D landmark gallery I can rotate,” “build a poste
 
 Small apps run inside Momoding and can have a home-screen shortcut. Tap the icon next time to keep using it. They are not standalone APKs.
 
-**Small apps and multiple Bots · 32 seconds, with audio · Chinese interface**
+**Small apps and multiple Bots · Illustrative walkthrough · 32 seconds, with audio · Chinese interface**
 
 https://github.com/user-attachments/assets/23a38fc7-352b-4260-b561-b34490856553
 
