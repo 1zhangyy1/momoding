@@ -1,6 +1,6 @@
 # Build an interactive Android checklist widget with AI
 
-[简体中文](android-ai-widget.md) · [About Momoding](../../README.en.md) · [Download the APK](https://github.com/1zhangyy1/momoding/releases/latest)
+[简体中文](android-ai-widget.md) · [About Momoding](../../README.en.md) · [Download the APK](https://github.com/1zhangyy1/momoding/releases/latest) · [Watch the demo and copy the checklist prompt on the website](https://momoding.pages.dev/en/android-ai-widget/)
 
 Pack your passport and tap it on your home screen. The next item moves up. Open the full packing list and the passport is already checked off.
 

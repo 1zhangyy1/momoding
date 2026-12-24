@@ -1,6 +1,6 @@
 # 用 AI 做一个能直接打勾的安卓桌面小组件
 
-[English](android-ai-widget.en.md) · [Momoding 项目主页](../../README.md) · [下载 APK](https://github.com/1zhangyy1/momoding/releases/latest)
+[English](android-ai-widget.en.md) · [Momoding 项目主页](../../README.md) · [下载 APK](https://github.com/1zhangyy1/momoding/releases/latest) · [去官网看实录、复制清单提示词](https://momoding.pages.dev/android-ai-widget/)
 
 把护照放进行李箱，在手机桌面点一下「护照」，剩下要装的东西就往上挪。打开完整清单，护照也已经打了勾。
 

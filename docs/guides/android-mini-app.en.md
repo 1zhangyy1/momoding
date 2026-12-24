@@ -1,6 +1,6 @@
 # How to build a mini app with AI on your Android phone
 
-[简体中文](android-mini-app.md) · [About Momoding](../../README.en.md) · [Download the APK](https://github.com/1zhangyy1/momoding/releases/latest)
+[简体中文](android-mini-app.md) · [About Momoding](../../README.en.md) · [Download the APK](https://github.com/1zhangyy1/momoding/releases/latest) · [Copy the water tracker prompt on the website](https://momoding.pages.dev/en/android-mini-app/)
 
 **Momoding is an open-source AI assistant for Android.** Describe a tool in chat, open the mini app it builds, then ask the same Bot for changes as you use it. You can do this on your phone without a computer or Android Studio.
 

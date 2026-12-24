@@ -1,6 +1,6 @@
 # 怎么在安卓手机上用 AI 做一个自己的小 App？
 
-[English](android-mini-app.en.md) · [Momoding 项目主页](../../README.md) · [下载 APK](https://github.com/1zhangyy1/momoding/releases/latest)
+[English](android-mini-app.en.md) · [Momoding 项目主页](../../README.md) · [下载 APK](https://github.com/1zhangyy1/momoding/releases/latest) · [去官网复制喝水记录提示词](https://momoding.pages.dev/android-mini-app/)
 
 **Momoding 是开源的安卓个人 AI 助手。** 你可以在手机上用自然语言描述一个工具，打开生成的小 App，用过再跟负责它的 Bot 说哪里要改。整个过程在手机上完成，无需电脑或 Android Studio。
 
