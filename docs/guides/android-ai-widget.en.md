@@ -18,11 +18,17 @@ Pack your passport and tap it on your home screen. The next item moves up. Open 
 
 ## What if the card has no Add widget button?
 
-Long-press an empty area of the home screen, open **Widgets**, add the Momoding widget and select your packing list. Menu names vary by launcher. This is how we added the widget in the example below.
+If the card says **✓ Widget added**, check the other pages of your home screen. To add another copy, use the launcher's **Widgets** menu.
+
+- **Only this card is missing the button.** Open the list once. If the Bot only built the full mini app, tap the pencil and ask it to “add a home screen widget to this list. Let me tap an item to check it off. Keep my existing entries.”
+- **The button is missing on every card.** Momoding may hide it if your launcher cannot add widgets from an app or a previous request never showed a confirmation. Long-press an empty area of the home screen, open **Widgets**, add the Momoding widget and select the list under **Which app?** Menu names vary by launcher. This is how we added the widget in the demo below.
+- **The widget says “Not set up yet: open the app once”.** Tap it to open the list, then check the home screen again. The launcher can offer a list before the Bot has created any widget content for it.
+- **The launcher refuses the widget.** Momoding widgets are currently unsupported on OPPO and OnePlus phones running ColorOS. You can still use the mini app inside Momoding or add a shortcut where supported.
+
+## Why doesn't tapping an item check it off?
 
 - **Tapping opens the app.** This is expected before Android 12. On newer devices, tap a list row. Empty space can open the app too. If the rows still do nothing, tap the pencil in the mini app and ask its Bot to “add an interactive widget.html that toggles each item when tapped.”
 - **The counts disagree.** Ask the Bot to check that both views read and write the same list in `momoding.store`. Data changes trigger a redraw. Android may delay the separate background refresh scheduled about every 30 minutes.
-- **The launcher refuses the widget.** Momoding widgets are currently unsupported on OPPO and OnePlus phones running ColorOS. You can still use the mini app inside Momoding or add a shortcut where supported.
 
 ## One list in two places
 
