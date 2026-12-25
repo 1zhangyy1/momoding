@@ -70,3 +70,36 @@ if (process.argv.includes("--release")) {
   assert.equal(latest.published_at.slice(0, 10), released);
   console.log("GitHub release metadata verified:", version);
 }
+
+// The README links directly to these examples. Check the target, not only the page.
+for (const language of ["", "en/"]) {
+  const home = load(language + "index.html");
+  const water = load(language + "android-mini-app/index.html");
+  const download = load(language + "download/index.html");
+  const readme = readFileSync(
+    language ? "../README.en.md" : "../README.md",
+    "utf8",
+  );
+  for (const [page, html] of [
+    ["", home],
+    ["android-mini-app/", water],
+  ]) {
+    assert.equal((html.match(/id="demo"/g) || []).length, 1);
+    assert(readme.includes(host + "/" + language + page + "#demo"));
+  }
+  const keys = [...home.matchAll(/data-item="(\d+)"/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ["0", "1", "2", "0", "1", "2"]);
+  assert(water.includes("data-add") && water.includes("data-undo"));
+  assert(download.includes(language ? "/android-en.svg" : "/android-zh.svg"));
+  for (const page of locations.filter(
+    (loc) => loc.startsWith(host + "/en/") === !!language,
+  )) {
+    const html = load(page.slice(host.length + 1) + "index.html");
+    const image = language ? "/share-en.jpg" : "/share-zh.jpg";
+    assert(html.includes('property="og:image" content="' + host + image + '"'));
+    assert(existsSync("dist" + image));
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(ids.length, new Set(ids).size, page + " duplicate IDs");
+  }
+}
+console.log("Bilingual sample links and social previews verified");

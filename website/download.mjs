@@ -9,19 +9,19 @@ export const apk = "https://github.com/1zhangyy1/momoding" + suffix;
 export const mirror = "https://gitee.com/nuomijizhangyy/momoding" + suffix;
 export const size = (bytes / 1e6).toFixed(1) + " MB";
 
-export function installPage({ t, home, repo, button, cards }) {
+export function installPage({ t, home, repo, button, cards, scan }) {
   const notes = repo + "/releases/tag/v" + version;
   const history = repo + "/blob/main/CHANGELOG.md";
   return `<article class="install">
     <div class="kicker"><a href="${home}">Momoding</a>　/　${t("下载与安装", "Download and setup")}</div>
     <h1>${t("下载 Momoding 安卓版", "Download Momoding for Android")}</h1>
     <p>${t("支持 Android 8.0 及以上的 64 位 ARM 手机。安装后，选一家模型服务就能开始做小 App。", "For Android 8.0 or later on 64-bit ARM phones. Install Momoding and choose a model provider to start building mini apps.")}</p>
-    <aside class="release">
+    <aside class="release"><div>
       <strong>Momoding ${version} · ${size}</strong>
       <div class="note">${released} · arm64-v8a · app.momoding</div>
       <div class="actions">${button}<a href="${mirror}">${t("国内下载（Gitee）", "Gitee mirror")} ↗</a></div>
       <p>${t("两个入口提供相同的安装包。", "Both links serve the same APK.")} <a href="${notes}">${t("版本说明", "Release notes")}</a> · <a href="${repo}/releases/latest">${t("检查是否有新版", "Check for updates")}</a></p>
-    </aside>
+    </div>${scan}</aside>
     <details><summary>${t("如何核对下载文件？", "How do I verify the file?")}</summary>
     <p>${t("计算下载文件的 SHA-256，与下方数值或", "Compare the SHA-256 hash of the APK with the value below or the ")}<a href="${apk}.sha256">${t("官方校验文件", "official checksum")}</a>${t("对照。不同版本的文件校验值不同。", " for this exact version.")}</p>
     <code class="digest">${sha256}</code>
@@ -40,5 +40,5 @@ export function installPage({ t, home, repo, button, cards }) {
     <h2>${t("升级前要卸载吗？", "Should I uninstall before updating?")}</h2>
     <p>${t("从 1.0.1 至 1.0.16 正式版升级到 1.0.17 可直接覆盖安装，保留已有数据。早期 0.1.0-alpha 或使用其他签名的测试包无法直接覆盖。先备份重要数据，避免因卸载而丢失。", "Official builds 1.0.1 through 1.0.16 can update to 1.0.17 in place and keep their data. Early 0.1.0-alpha builds and test builds with a different signing key cannot. Back up important data before removing an incompatible build.")}</p>
     <a href="${history}">${t("按版本查看更新记录", "Browse the changelog")} ↗</a>
-    </article><section id="guides"><h2>${t("接下来试试", "Try a project")}</h2>${cards()}</section>`;
+    </article><section id="guides" class="wrap guide-list"><h2>${t("接下来试试", "Try a project")}</h2>${cards()}</section>`;
 }

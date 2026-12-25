@@ -23,3 +23,12 @@ Cloudflare Pages serves the contents of `dist` through Direct Upload. A Git push
 ## After an Android release
 
 Run `npm run check-release` to compare the version, APK size and SHA-256 in `download.mjs` with the latest public GitHub release. A mismatch is a signal to review the installer links. Download both the GitHub and Gitee files, compare their SHA-256 hashes and check the signing certificate against the release notes before updating the metadata, compatibility text and upgrade instructions. Add the release to the bilingual changelog and rebuild. The check does not publish anything.
+
+## Browser checks before publishing
+
+After dependency changes run `npm ci --ignore-scripts` in this directory. The QR codes are generated locally at build time from the localized installation URLs. No QR service, model or telemetry endpoint is used. The two JPG share cards show the website simulation. The APK and Android recording are independent of these examples.
+
+- Open the two README demo links in each language. On a narrow phone and desktop, check the transit card in the widget, then the camera in the mini app. Both counters should show 3/3. Uncheck the passport with the keyboard and verify both counters change to 2/3. Reload to reset.
+- On the water page add two glasses and undo one. Check for one glass and 350 ml. Check the copy buttons, including the fallback with clipboard access blocked. Scan each desktop download QR and check the language and destination.
+- Verify the Android clip plays and closes with Escape. Check the menu, links, checksum details, text wrapping, screen reader labels, keyboard focus and a no-JavaScript visit. Include widths on both sides of tablet breakpoints. Inspect screenshots in both languages.
+- Compare the live sitemap, robots.txt and HTML with dist after deploying. Follow the GitHub links through to the demos. Keep existing canonical URLs and never submit unchanged pages just to refresh search results.

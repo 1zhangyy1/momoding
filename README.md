@@ -25,6 +25,8 @@ Momoding 是开源的安卓个人 AI 助手。你可以让它设提醒、查资�
 
 ## 你想用 Momoding 做什么？
 
+不用安装，先试两个网页示例。[勾一下行李，看桌面和清单同步](https://momoding.pages.dev/#demo)，或[记两杯水，再撤销一杯](https://momoding.pages.dev/android-mini-app/#demo)。刷新后示例会重置。[看安卓操作实录](https://momoding.pages.dev/android-ai-widget/)。
+
 | 想做的事 | 需要什么 |
 | --- | --- |
 | [做个喝水记录小 App](docs/guides/android-mini-app.md)，换了杯子再让 Bot 改成按毫升计量 | Android 8.0 及以上的 64 位 ARM 手机，接入模型服务。小 App 在 Momoding 里运行，也能从桌面快捷图标打开。 |

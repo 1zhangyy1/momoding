@@ -1,6 +1,8 @@
+const en = document.documentElement.lang === "en";
 const dialog = document.querySelector("dialog");
 if (dialog) {
   const video = dialog.querySelector("video");
+  document.querySelector(".watch").hidden = false;
   document.querySelector(".watch").addEventListener("click", () => {
     dialog.showModal();
     video.play().catch(() => {});
@@ -17,7 +19,6 @@ if (dialog) {
 // A prompt stays selectable even when the browser blocks clipboard access.
 for (const block of document.querySelectorAll("article blockquote")) {
   const prompt = block.textContent.trim();
-  const en = document.documentElement.lang === "en";
   const button = document.createElement("button");
   button.className = "copy";
   button.type = "button";
@@ -43,4 +44,83 @@ for (const block of document.querySelectorAll("article blockquote")) {
       button.textContent = label;
     }, 2500);
   });
+}
+const demo = document.querySelector(".preview");
+if (demo) {
+  const buttons = demo.querySelectorAll("[data-item]");
+  const packed = new Set(["0"]);
+  demo.querySelector(".try").hidden = false;
+  for (const button of buttons) {
+    button.disabled = false;
+    button.addEventListener("click", () => {
+      const id = button.dataset.item;
+      if (packed.has(id)) packed.delete(id);
+      else packed.add(id);
+      for (const item of buttons)
+        item.setAttribute("aria-pressed", packed.has(item.dataset.item));
+      for (const counter of demo.querySelectorAll("[data-count]"))
+        counter.textContent = packed.size + " / 3";
+      for (const bar of demo.querySelectorAll("progress"))
+        bar.value = packed.size;
+      const status =
+        packed.size === 3
+          ? en
+            ? "All packed!"
+            : "全部装好了！"
+          : en
+            ? "Synced!"
+            : "已同步！";
+      demo.querySelector(".try").firstChild.textContent = status;
+      demo.querySelector("[data-status]").textContent =
+        status + " " + packed.size + " / 3";
+    });
+  }
+}
+const water = document.querySelector(".water");
+if (water) {
+  water.firstElementChild.hidden = false;
+  let count = 0;
+  const undo = water.querySelector("[data-undo]");
+  function change(by) {
+    count = Math.max(0, count + by);
+    undo.disabled = count === 0;
+    water.querySelector("output").textContent =
+      `${count} / 8 · ${count * 350} ml`;
+    water
+      .querySelectorAll(".icon")
+      .forEach((icon, i) => icon.classList.toggle("full", i < count));
+  }
+  water.querySelector("[data-add]").onclick = () => change(1);
+  undo.onclick = () => change(-1);
+}
+for (const button of document.querySelectorAll("[data-link]")) {
+  button.hidden = false;
+  const label = button.lastChild,
+    original = label.textContent;
+  button.addEventListener("click", async () => {
+    const link = document.querySelector("link[rel=canonical]").href;
+    try {
+      await navigator.clipboard.writeText(link);
+      label.textContent = en ? "Copied!" : "已复制";
+      setTimeout(() => (label.textContent = original), 2000);
+    } catch {
+      window.prompt(en ? "Copy this link" : "复制链接", link);
+    }
+  });
+}
+const toc = document.querySelector(".contents");
+if (toc) {
+  const headings = [...document.querySelectorAll("article h2[id]")];
+  function current() {
+    const chosen = headings
+      .filter((h) => h.getBoundingClientRect().top <= 100)
+      .pop();
+    for (const link of toc.querySelectorAll("a")) {
+      if (chosen && link.hash === "#" + chosen.id)
+        link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  current();
+  document.addEventListener("scroll", current, { passive: true });
 }

@@ -8,6 +8,7 @@
     "check-release": "node verify.mjs --release"
   },
   "dependencies": {
-    "marked": "17.0.5"
+    "marked": "17.0.5",
+    "qrcode-generator": "2.0.4"
   }
 }

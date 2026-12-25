@@ -25,6 +25,8 @@ Each mini app has its own Bot. Ask it for changes as you use the app.</p>
 
 ## What would you like to do?
 
+Try two examples in your browser before installing. [Check off an item and watch the packing list sync](https://momoding.pages.dev/en/#demo) or [add two glasses of water and undo one](https://momoding.pages.dev/en/android-mini-app/#demo). These web examples reset on reload. [Watch the Android recording](https://momoding.pages.dev/en/android-ai-widget/).
+
 | Project | What you need |
 | --- | --- |
 | [Make a water tracker in chat](docs/guides/android-mini-app.en.md) and ask its Bot to change it later | Android 8.0+ on a 64-bit ARM device and a model provider. The mini app runs inside Momoding, even from a home screen shortcut. |
