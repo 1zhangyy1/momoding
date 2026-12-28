@@ -89,6 +89,12 @@ for (const language of ["", "en/"]) {
   }
   const keys = [...home.matchAll(/data-item="(\d+)"/g)].map((m) => m[1]);
   assert.deepEqual(keys, ["0", "1", "2", "0", "1", "2"]);
+  assert.deepEqual(
+    [...water.matchAll(/name="volume" value="(\d+)"/g)].map((m) => m[1]),
+    ["250", "350", "500"],
+  );
+  assert(water.includes('href="#edit-prompt"'));
+  assert.match(water, /<blockquote id="edit-prompt">\s*<p>[^<]*250[^<]*350[^<]*500/);
   assert(water.includes("data-add") && water.includes("data-undo"));
   assert(download.includes(language ? "/android-en.svg" : "/android-zh.svg"));
   for (const page of locations.filter(

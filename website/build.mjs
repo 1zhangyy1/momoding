@@ -97,8 +97,8 @@ for (const en of [false, true]) {
       "Momoding is an open-source Android AI assistant. Build a mini app in chat, put it on your home screen and ask its Bot for changes. Try a live packing list, watch the recording and download the APK.",
     ),
     t(
-      "在线试用喝水计数器，学习用自然语言生成小 App、测试数据保存、修改计量单位，并把它放到安卓桌面。",
-      "Try a water counter in your browser, build it from a prompt, check that it saves your data and ask its Bot to add milliliters. Learn where the app runs and how to pin it.",
+      "在安卓手机上用两段提示词做喝水小 App。在线试试混用不同容量的杯子，验证换杯和撤销后旧记录是否保留，再把计数器放到桌面。",
+      "Build an Android mini app in chat with two prompts. Try a water tracker, switch glass sizes and undo an entry to check that earlier amounts stay intact.",
     ),
     t(
       "在安卓桌面勾掉一件行李，打开清单也能看到。附生成提示词、12 秒模拟器录屏、系统桌面添加步骤和兼容性说明。",
@@ -218,11 +218,14 @@ for (const en of [false, true]) {
       sections.push(`<a href="#${id}">${label}</a>`);
       return `<h2 id="${id}">${label}</h2>`;
     });
-    if (i === 1)
-      content = content.replace(
-        '<h2 id="step-1">',
-        water(t) + '<h2 id="step-1">',
-      );
+    if (i === 1) {
+      let promptNumber = 0;
+      content = content
+        .replace('<h2 id="step-1">', water(t) + '<h2 id="step-1">')
+        .replace(/<blockquote>/g, (tag) =>
+          ++promptNumber === 2 ? '<blockquote id="edit-prompt">' : tag,
+        );
+    }
     return `<div class="wrap reading"><nav aria-label="${t("本页目录", "On this page")}" class="contents"><strong>${t("本页目录", "On this page")}</strong>${sections.join("")}${share}</nav><article><div class="kicker"><a href="${home}#guides">${t("使用指南", "Guides")}</a>　/　${short[i]}</div><h1>${names[i]}</h1>
    ${i === 2 ? `<aside>${play}<p>${t("在 Android 15 模拟器里，先从小 App 勾一项，再从桌面勾一项。进度从 4/34 变成 6/34。录制使用 1.0.15 开发版。", "Watch the count go from 4/34 to 6/34 with one tap in the app and another on the widget. Recorded on an Android 15 emulator with a 1.0.15 development build.")}</p></aside>` : ""}
    ${content}<div class="actions">${download}<a href="${repo}/blob/main/docs/guides/${filename}">${t("查看原文", "View source")} ${arrow}</a></div>${installer}</article></div>

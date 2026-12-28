@@ -79,19 +79,24 @@ if (demo) {
 const water = document.querySelector(".water");
 if (water) {
   water.firstElementChild.hidden = false;
-  let count = 0;
+  const glasses = [];
   const undo = water.querySelector("[data-undo]");
-  function change(by) {
-    count = Math.max(0, count + by);
-    undo.disabled = count === 0;
-    water.querySelector("output").textContent =
-      `${count} / 8 · ${count * 350} ml`;
-    water
-      .querySelectorAll(".icon")
-      .forEach((icon, i) => icon.classList.toggle("full", i < count));
+  function render() {
+    const total = glasses.reduce((sum, ml) => sum + ml, 0);
+    undo.disabled = glasses.length === 0;
+    water.querySelector("output").textContent = `${glasses.length} / 8 · ${total} ml`;
+    water.querySelectorAll(".drops .icon").forEach((icon, i) => {
+      icon.classList.toggle("full", i < glasses.length);
+    });
   }
-  water.querySelector("[data-add]").onclick = () => change(1);
-  undo.onclick = () => change(-1);
+  water.querySelector("[data-add]").onclick = () => {
+    glasses.push(Number(water.querySelector("input:checked").value));
+    render();
+  };
+  undo.onclick = () => {
+    glasses.pop();
+    render();
+  };
 }
 for (const button of document.querySelectorAll("[data-link]")) {
   button.hidden = false;

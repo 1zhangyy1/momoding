@@ -38,11 +38,25 @@ ${list(true)}
 </div>`;
 }
 export function water(t) {
+  const sizes = [250, 350, 500].map(ml => `<label>
+<input type="radio" autocomplete="off" name="volume" value="${ml}" ${ml === 350 ? "checked" : ""}>
+<span>${ml} ml</span></label>`).join("");
   return `<div id="demo" class="water">
-<div hidden><strong>${t("今天喝了几杯？", "Glasses today")}</strong><output aria-live="polite">0 / 8 · 0 ml</output>
+<div hidden>
+<strong>${t("今天喝了几杯？", "Glasses today")}</strong>
+<output aria-live="polite" aria-atomic="true">0 / 8 · 0 ml</output>
 <div class="drops" aria-hidden="true">${icon("water").repeat(8)}</div>
-<button type="button" class="button" data-add>＋ ${t("喝了一杯", "Add a glass")}</button><button type="button" data-undo disabled>↶ ${t("撤销", "Undo")}</button></div>
-<noscript>${t("开启 JavaScript 可操作计数器。", "Enable JavaScript to try the counter.")}</noscript><p>${t("网页示例 · 每杯 350 毫升。试试加两杯，再撤销一杯。刷新后清零，实际生成的界面会有差异。", "Web example · 350 ml per glass. Add two glasses, then undo one. Reload to reset. Generated apps will vary.")}</p></div>`;
+<fieldset><legend>${t("下一杯的容量", "Next glass")}</legend>
+<div class="sizes">${sizes}</div></fieldset>
+<button type="button" class="button" data-add>＋ ${t("喝了一杯", "Add a glass")}</button><button type="button" data-undo disabled>↶ ${t("撤销", "Undo")}</button>
+</div>
+<div class="experiment">
+<strong>${t("换杯子，旧记录会变吗？", "What if you switch glasses?")}</strong>
+<p>${t("先记一杯 350 ml，再选 250 ml 记一杯。合计应为 600 ml。撤销一次，应回到 350 ml。", "Add 350 ml, then 250 ml. The total should be 600 ml. Undo the last glass to get back to 350 ml.")}</p>
+<a href="#edit-prompt">${t("查看修改提示词", "See the follow-up prompt")} ↓</a>
+<small>${t("网页示例 · 刷新后清零，实际生成结果可能不同。", "Web example · Reload to reset. Generated apps vary.")}</small>
+<noscript>${t("开启 JavaScript 可操作计数器。", "Enable JavaScript to try the counter.")}</noscript>
+</div></div>`;
 }
 export function examples(t, home, skip) {
   const titles = [

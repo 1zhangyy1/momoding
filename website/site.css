@@ -865,7 +865,7 @@ aside p {
   color: var(--pine);
   background: #fffefa;
   border-radius: 24px;
-  min-height: 42px;
+  min-height: 44px;
 }
 table {
   width: 100%;
@@ -893,8 +893,100 @@ td:first-child {
   gap: 28px;
   padding: 26px;
 }
-.water > div {
+.water > div:first-child {
   flex: 1 0 auto;
+}
+.water fieldset {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.water legend,
+.water small {
+  color: #3b5969;
+  font-size: 14px;
+  padding: 0;
+}
+.sizes {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.sizes label {
+  cursor: pointer;
+  position: relative;
+  flex: 1;
+}
+.sizes input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.sizes span {
+  display: block;
+  border-radius: 11px;
+  text-align: center;
+  line-height: 42px;
+  min-width: 64px;
+  border: 1px solid #658da2;
+  background: #fff;
+  color: #194761;
+  font-size: 14px;
+}
+.sizes input:checked + span {
+  color: white;
+  background: #174d66;
+  border-color: #174d66;
+  font-weight: 700;
+}
+.sizes input:focus-visible + span {
+  outline: 3px solid #b84a00;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .sizes input:checked + span {
+    box-shadow: none;
+    text-decoration: underline;
+  }
+}
+.water .experiment {
+  border-left: 1px solid #acc9d9;
+  padding-left: 24px;
+  line-height: 1.55;
+}
+.water .experiment p {
+  margin: 8px 0 0;
+}
+.water .experiment a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: #154969;
+}
+.water small {
+  display: block;
+}
+@media (max-width: 1120px) {
+  .water {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 20px;
+  }
+  .water .experiment {
+    border: 0;
+    border-top: 1px solid #acc9d9;
+    padding: 15px 0 0;
+  }
+  .water > div:first-child {
+    width: min(100%, 320px);
+  }
 }
 .water strong,
 .water output {
@@ -906,7 +998,7 @@ td:first-child {
   font-weight: 690;
 }
 .water .button {
-  min-height: 42px;
+  min-height: 44px;
   background: #174d66;
   font-size: 15px;
   padding: 9px 15px;
@@ -1079,11 +1171,6 @@ td:first-child {
   .reading {
     display: block;
     max-width: 730px;
-  }
-  .water {
-    flex-direction: column;
-    align-items: start;
-    gap: 0;
   }
   .water p {
     max-width: none;
