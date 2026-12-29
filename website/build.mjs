@@ -19,6 +19,20 @@ const key = "47f4b5f29ce8495f8e6ef152b334417a"; // Public proof of host ownershi
 const guides = ["android-mini-app", "android-ai-widget", "skydive-android"];
 const pages = ["", ...guides, "download"];
 const url = (en, page = "") => (en ? "/en/" : "/") + (page ? page + "/" : "");
+// Date of the last substantial published change for each localized URL.
+// Keep these independent of deployment time and source checkout timestamps.
+const lastModified = {
+  "/": "2026-12-25",
+  "/en/": "2026-12-25",
+  "/android-mini-app/": "2026-12-28",
+  "/en/android-mini-app/": "2026-12-28",
+  "/android-ai-widget/": "2026-12-25",
+  "/en/android-ai-widget/": "2026-12-25",
+  "/skydive-android/": "2026-12-25",
+  "/en/skydive-android/": "2026-12-25",
+  "/download/": "2026-12-25",
+  "/en/download/": "2026-12-25",
+};
 const urls = [];
 const output = (path, text) => {
   mkdirSync(dirname("dist/" + path), { recursive: true });
@@ -234,7 +248,7 @@ for (const en of [false, true]) {
   for (const [i, page] of pages.entries()) {
     const path = url(en, page),
       canonical = base + path;
-    urls.push(canonical);
+    urls.push({ canonical, modified: lastModified[path] });
     const isDownload = page === "download";
     const isGuide = i > 0 && !isDownload;
     const title =
@@ -315,7 +329,12 @@ ${i === 0 ? '<link rel="preload" as="image" href="/kyoto-hills.webp" fetchpriori
 output(
   "sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map((url) => "<url><loc>" + url + "</loc></url>").join("\n") +
+    urls
+      .map(
+        ({ canonical, modified }) =>
+          `<url><loc>${canonical}</loc><lastmod>${modified}</lastmod></url>`,
+      )
+      .join("\n") +
     "\n</urlset>\n",
 );
 output(

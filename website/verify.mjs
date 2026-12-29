@@ -8,6 +8,15 @@ const sitemap = load("sitemap.xml");
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (match) => match[1],
 );
+const dated = [...sitemap.matchAll(
+  /<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g,
+)];
+assert.deepEqual(dated.map((entry) => entry[1]), locations, "Missing sitemap date");
+for (const [, loc, date] of dated) {
+  const time = Date.parse(date);
+  assert.ok(Number.isFinite(time) && time <= Date.now(), "Invalid or future date: " + loc);
+  assert.equal(new Date(time).toISOString().slice(0, 10), date, loc);
+}
 const pages = new Set(locations);
 assert.equal(pages.size, locations.length);
 assert.ok(pages.has(host + "/download/") && pages.has(host + "/en/download/"));
