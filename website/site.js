@@ -104,7 +104,7 @@ for (const button of document.querySelectorAll("[data-link]")) {
     original = label.textContent;
   button.addEventListener("click", async () => {
     const step = document.querySelector("#timeline [aria-current]");
-    const fragment = step && step.dataset.second !== "0" ? "#" + step.parentElement.id : "";
+    const fragment = step && step.dataset.second !== "0" ? "#" + step.parentElement.dataset.step : "";
     const link = document.querySelector("link[rel=canonical]").href + fragment;
     try {
       await navigator.clipboard.writeText(link);
@@ -184,7 +184,7 @@ if (player) {
   player.addEventListener("timeupdate", highlight);
   highlight();
   function restore() {
-    const cue = cues.find(a => "#" + a.parentElement.id === location.hash);
+    const cue = cues.find(a => "#" + a.parentElement.dataset.step === location.hash);
     if (cue) seek(cue, false);
   }
   window.addEventListener("hashchange", restore);

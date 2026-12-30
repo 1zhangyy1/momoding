@@ -105,6 +105,11 @@ for (const language of ["", "en/"]) {
   assert.equal(video.thumbnailUrl, host + "/kyoto-widget.webp");
   assert.equal(video.duration, "PT12S");
   assert(film.includes('<video ') && film.includes('controls playsinline'));
+  for (const id of ["start", "app", "widget", "result"]) {
+    assert(film.includes('data-step="' + id + '"'));
+    assert(film.indexOf('id="' + id + '"') > film.indexOf('<div class="player">'));
+    assert(film.indexOf('id="' + id + '"') < film.indexOf("<video "));
+  }
   const entry = sitemap.split("<loc>" + watch + "</loc>")[1].split("</url>")[0];
   for (const value of [video.contentUrl, video.thumbnailUrl, video.uploadDate])
     assert(entry.includes(">" + value + "<"));

@@ -32,11 +32,12 @@ export function recording(t, home, base, share) {
       <h1>${name}</h1>
     </div>
     <div class="player">
+      ${steps.map(([, id]) => `<span id="${id}" aria-hidden="true"></span>`).join("")}
       <video width="1080" height="2400" controls playsinline preload="none" src="${src}" poster="${poster}" aria-label="${name}" aria-describedby="timeline"></video>
     </div>
     <div class="film-notes">
       <ol id="timeline">${steps.map(([sec, id, label, count]) =>
-        `<li id="${id}"><a href="${src}#t=${sec}" data-second="${sec}"><span>0:${String(sec).padStart(2, "0")}</span>${label}<b>${count}/34</b></a></li>`).join("")}</ol>
+        `<li data-step="${id}"><a href="${src}#t=${sec}" data-second="${sec}"><span>0:${String(sec).padStart(2, "0")}</span>${label}<b>${count}/34</b></a></li>`).join("")}</ol>
       <p>${t("Android 15 模拟器，Momoding 1.0.15 开发版。录屏展示清单生成后的操作。在桌面勾选需要 Android 12 及以上和兼容的桌面。", "Recorded after generation on an Android 15 emulator with a 1.0.15 development build. Interactive widgets require Android 12+ and a compatible launcher.")}</p>
       <div class="film-actions"><a class="button" href="${home}#demo">${t("试试打包清单", "Try the 3-item demo")} →</a>${share}</div>
       <a class="film-guide" href="${home}android-ai-widget/">${t("复制提示词，在安卓手机上做这份清单", "Get the widget prompt and setup steps")} →</a>
