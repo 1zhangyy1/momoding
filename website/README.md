@@ -34,3 +34,7 @@ After dependency changes run `npm ci --ignore-scripts` in this directory. The QR
 - On the water page add two glasses and undo one. Check for one glass and 350 ml. Switch to 250 ml. The existing total must stay at 350 ml. Add one glass to reach 600 ml and undo it to return to 350 ml. Follow the link to the second prompt and copy it. Check the copy buttons, including the fallback with clipboard access blocked. Scan each desktop download QR and check the language and destination.
 - Verify the Android clip plays and closes with Escape. Check the menu, links, checksum details, text wrapping, screen reader labels, keyboard focus and a no-JavaScript visit. Include widths on both sides of tablet breakpoints. Inspect screenshots in both languages.
 - Compare the live sitemap, robots.txt and HTML with dist after deploying. Follow the GitHub links through to the demos. Keep existing canonical URLs and never submit unchanged pages just to refresh search results.
+
+## Recording and discovery
+
+The two localized `/android-widget-demo/` pages share a single MP4 and its original publication date. Keep the inline player, poster, VideoObject and video sitemap entry consistent when replacing the clip. Check 0, 3, 8 and 11 seconds using the keyboard and touch. Pause at a step, copy the link and open it in a new tab. For example, `#widget` should open paused at 8 seconds, even on hosts that ignore byte ranges. The first visit without a fragment should load the poster without fetching the MP4. Test the HTML links to the playable checklist and prompt in both languages.

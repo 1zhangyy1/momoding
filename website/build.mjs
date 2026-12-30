@@ -1,3 +1,4 @@
+import { recording, recordingPath, videoEntry } from "./recording.mjs";
 import { packing, water, examples, icon } from "./examples.mjs";
 import qrcode from "qrcode-generator";
 import {
@@ -17,17 +18,19 @@ const repo = "https://github.com/1zhangyy1/momoding";
 const privacy = repo + "/blob/main/PRIVACY.md";
 const key = "47f4b5f29ce8495f8e6ef152b334417a"; // Public proof of host ownership for IndexNow.
 const guides = ["android-mini-app", "android-ai-widget", "skydive-android"];
-const pages = ["", ...guides, "download"];
+const pages = ["", ...guides, "download", recordingPath];
 const url = (en, page = "") => (en ? "/en/" : "/") + (page ? page + "/" : "");
 // Date of the last substantial published change for each localized URL.
 // Keep these independent of deployment time and source checkout timestamps.
 const lastModified = {
-  "/": "2026-12-25",
-  "/en/": "2026-12-25",
+  "/android-widget-demo/": "2026-12-30",
+  "/en/android-widget-demo/": "2026-12-30",
+  "/": "2026-12-30",
+  "/en/": "2026-12-30",
   "/android-mini-app/": "2026-12-28",
   "/en/android-mini-app/": "2026-12-28",
-  "/android-ai-widget/": "2026-12-25",
-  "/en/android-ai-widget/": "2026-12-25",
+  "/android-ai-widget/": "2026-12-30",
+  "/en/android-ai-widget/": "2026-12-30",
   "/skydive-android/": "2026-12-25",
   "/en/skydive-android/": "2026-12-25",
   "/download/": "2026-12-25",
@@ -142,7 +145,7 @@ for (const en of [false, true]) {
   const download = `<a class="button" href="${apk}">${down}${t("下载 Android APK", "Download APK")}</a>`;
   const installer = `<div class="setup"><a href="${setup}">${t("安装说明与版本校验", "Setup and checksums")}</a> · <a href="${mirror}">${t("国内下载（Gitee）", "Gitee mirror")}</a></div>`;
   const play = `<button class="watch" hidden type="button"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="1.6"/><path fill="currentColor" d="m10 7 7 5-7 5Z"/></svg>${t("看 12 秒实录", "Watch 12s demo")}</button><noscript><a href="/kyoto.mp4">${t("播放实录", "Play recording")}</a></noscript>`;
-  const demo = `<dialog aria-label="${t("京都清单实录", "Kyoto recording")}"><form method="dialog"><button aria-label="${t("关闭", "Close")}">×</button></form><video src="/kyoto.mp4" poster="/kyoto-widget.webp" controls playsinline preload="none"></video><p>${t("京都打包清单 · Android 15 模拟器", "Kyoto packing list · Android 15 emulator")}<br>${t("开发版 1.0.15 · 无声录屏", "1.0.15 development build · Silent recording")}</p></dialog>`;
+  const demo = `<dialog aria-label="${t("京都清单实录", "Kyoto recording")}"><form method="dialog"><button aria-label="${t("关闭", "Close")}">×</button></form><video src="/kyoto.mp4" poster="/kyoto-widget.webp" controls playsinline preload="none"></video><p>${t("京都打包清单 · Android 15 模拟器", "Kyoto packing list · Android 15 emulator")}<br>${t("开发版 1.0.15 · 无声录屏", "1.0.15 development build · Silent recording")}</p><a href="${url(en, recordingPath)}">${t("分步播放与分享", "Watch and share individual steps")} →</a></dialog>`;
   const cards = (skip) => examples(t, home, skip);
   const qr = qrcode(0, "M");
   qr.addData(base + setup);
@@ -151,6 +154,11 @@ for (const en of [false, true]) {
   output(qrName, qr.createSvgTag(5, 20));
   const scan = `<div class="scan"><img width="150" height="150" src="/${qrName}" alt="${t("安卓下载页二维码", "QR code for Android download page")}"><span>${t("用手机扫码打开下载页", "Scan to open on Android")}</span></div>`;
   const share = `<button class="link-copy" type="button" data-link aria-live="polite" hidden>${icon("link")}${t("复制链接", "Copy link")}</button>`;
+  const film = recording(t, home, base, share);
+  names.push(film.name);
+  desc.push(film.description);
+  short.push(t("清单实录", "Checklist demo"));
+  const watchLink = `<a class="film-guide" href="${url(en, recordingPath)}">${t("分步看实录", "Watch step by step")} →</a>`;
   function landing() {
     return `<section class="hero"><div class="wrap lead">
     <div class="intro">
@@ -163,7 +171,7 @@ for (const en of [false, true]) {
     <figure>${packing(t)}<figcaption>${t("网页交互示例", "Interactive web example")} · <a href="${home}android-ai-widget/">${t("在手机上做这份清单", "Make this on Android")} →</a></figcaption></figure>
     </div></section>
     <section class="wrap guide-list" id="guides"><div class="section-head"><h2>${t("从一个小工具开始", "Start with a small project")}</h2>${share}</div>
-    <p class="overview">${t("Momoding 是开源的安卓个人 AI 助手。设提醒、查资料，直接在对话里说。每天都要用的工具，可以做成小 App，放到手机桌面。", "Momoding is an open-source Android AI assistant. Set a reminder or look something up in chat. Turn a recurring task into a mini app or an interactive home screen widget.")}</p>${cards()}</section>
+    <p class="overview">${t("Momoding 是开源的安卓个人 AI 助手。设提醒、查资料，直接在对话里说。每天都要用的工具，可以做成小 App，放到手机桌面。", "Momoding is an open-source Android AI assistant. Set a reminder or look something up in chat. Turn a recurring task into a mini app or an interactive home screen widget.")} ${watchLink}</p>${cards()}</section>
     <section class="wrap qa" id="faq"><div><h2>${t("安装前，先看看", "Before you install")}</h2><a href="${setup}">${t("下载与安装指南", "Download and setup")} →</a></div><div>
     ${[
       [
@@ -241,16 +249,17 @@ for (const en of [false, true]) {
         );
     }
     return `<div class="wrap reading"><nav aria-label="${t("本页目录", "On this page")}" class="contents"><strong>${t("本页目录", "On this page")}</strong>${sections.join("")}${share}</nav><article><div class="kicker"><a href="${home}#guides">${t("使用指南", "Guides")}</a>　/　${short[i]}</div><h1>${names[i]}</h1>
-   ${i === 2 ? `<aside>${play}<p>${t("在 Android 15 模拟器里，先从小 App 勾一项，再从桌面勾一项。进度从 4/34 变成 6/34。录制使用 1.0.15 开发版。", "Watch the count go from 4/34 to 6/34 with one tap in the app and another on the widget. Recorded on an Android 15 emulator with a 1.0.15 development build.")}</p></aside>` : ""}
+   ${i === 2 ? `<aside>${play}<p>${t("在 Android 15 模拟器里，先从小 App 勾一项，再从桌面勾一项。进度从 4/34 变成 6/34。录制使用 1.0.15 开发版。", "Watch the count go from 4/34 to 6/34 with one tap in the app and another on the widget. Recorded on an Android 15 emulator with a 1.0.15 development build.")} ${watchLink}</p></aside>` : ""}
    ${content}<div class="actions">${download}<a href="${repo}/blob/main/docs/guides/${filename}">${t("查看原文", "View source")} ${arrow}</a></div>${installer}</article></div>
    <section class="wrap guide-list" id="guides"><h2>${t("其他指南", "More guides")}</h2>${cards(page)}</section>`;
   }
   for (const [i, page] of pages.entries()) {
     const path = url(en, page),
       canonical = base + path;
-    urls.push({ canonical, modified: lastModified[path] });
+    const isVideo = page === recordingPath;
+    urls.push({ canonical, modified: lastModified[path], video: isVideo ? film.schema : null });
     const isDownload = page === "download";
-    const isGuide = i > 0 && !isDownload;
+    const isGuide = i > 0 && !isDownload && !isVideo;
     const title =
       names[i] + (i && !names[i].includes("Momoding") ? " · Momoding" : "");
     const site = {
@@ -272,7 +281,7 @@ for (const en of [false, true]) {
         { "@type": "ListItem", position: 2, name: short[i], item: canonical },
       ],
     };
-    const schema = {
+    const schema = isVideo ? { ...film.schema, url: canonical, "@id": canonical + "#video", inLanguage: lang } : {
       "@id": canonical + (isGuide ? "#guide" : "#app"),
       "@type": isGuide ? "TechArticle" : "SoftwareApplication",
       name: isGuide ? names[i] : "Momoding",
@@ -318,21 +327,21 @@ for (const en of [false, true]) {
             `<link rel="alternate" hreflang="${lang}" href="${base + url(isEN, page)}">`,
         )
         .join("")}
-<meta property="og:title" content="${title}"><meta property="og:description" content="${desc[i]}"><meta property="og:site_name" content="Momoding"><meta property="og:type" content="${isGuide ? "article" : "website"}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${preview}"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}"><meta property="og:image:alt" content="${t("Momoding 安卓个人 AI 助手", "Momoding Android AI assistant")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${preview}">
+${isVideo ? `<meta property="og:video" content="${film.schema.contentUrl}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1080"><meta property="og:video:height" content="2400">` : ""}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc[i]}"><meta property="og:site_name" content="Momoding"><meta property="og:type" content="${isVideo ? "video.other" : isGuide ? "article" : "website"}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${preview}"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}"><meta property="og:image:alt" content="${t("Momoding 安卓个人 AI 助手", "Momoding Android AI assistant")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${preview}">
 ${i === 0 ? '<link rel="preload" as="image" href="/kyoto-hills.webp" fetchpriority="high">' : ""}<link rel="icon" href="/logo.webp"><link rel="stylesheet" href="/site.css"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": [schema, ...(i ? [breadcrumb] : [site])] })}</script><script src="/site.js" defer></script></head>
 <body class="${!i ? "home" : "inner"}"><a class="skip" href="#main">${t("跳到正文", "Skip to content")}</a><header><div class="wrap">${logo}<nav><a href="${home}#guides">${t("使用指南", "Guides")}</a><a class="extra" href="${home}#faq">${t("常见问题", "FAQ")}</a><a class="extra" href="${repo}">GitHub ${arrow}</a><a class="lang" href="${url(!en, page)}" lang="${en ? "zh-Hans" : "en"}">${icon("world")}${t("English", "中文")}</a><a class="nav-dl" href="${setup}">${down}${t("下载", "Download")}</a></nav></div></header>
-<main id="main">${isDownload ? installPage({ t, home, repo, button: download, cards, scan }) : i ? guide(page, i) : landing()}</main>${!i || i === 2 ? demo : ""}
+<main id="main">${isVideo ? film.html + `<div class="wrap film-install">${download}${installer}</div>` : isDownload ? installPage({ t, home, repo, button: download, cards, scan }) : i ? guide(page, i) : landing()}</main>${!i || i === 2 ? demo : ""}
 <footer><div class="wrap">${logo}<nav><a href="${setup}">${t("下载与安装", "Download")}</a><a href="${repo}/blob/main/CHANGELOG.md">${t("版本记录", "Changelog")}</a><a href="${repo}">GitHub</a><a href="${privacy}">${t("隐私说明", "Privacy")}</a><a href="${repo}/issues">${t("反馈", "Issues")}</a><a href="${repo}/blob/main/LICENSE">GPLv3</a></nav></div></footer></body></html>`,
     );
   }
 }
 output(
   "sitemap.xml",
-  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n' +
     urls
       .map(
-        ({ canonical, modified }) =>
-          `<url><loc>${canonical}</loc><lastmod>${modified}</lastmod></url>`,
+        ({ canonical, modified, video }) =>
+          `<url><loc>${canonical}</loc><lastmod>${modified}</lastmod>${videoEntry(video)}</url>`,
       )
       .join("\n") +
     "\n</urlset>\n",

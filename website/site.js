@@ -103,7 +103,9 @@ for (const button of document.querySelectorAll("[data-link]")) {
   const label = button.lastChild,
     original = label.textContent;
   button.addEventListener("click", async () => {
-    const link = document.querySelector("link[rel=canonical]").href;
+    const step = document.querySelector("#timeline [aria-current]");
+    const fragment = step && step.dataset.second !== "0" ? "#" + step.parentElement.id : "";
+    const link = document.querySelector("link[rel=canonical]").href + fragment;
     try {
       await navigator.clipboard.writeText(link);
       label.textContent = en ? "Copied!" : "已复制";
@@ -128,4 +130,63 @@ if (toc) {
   }
   current();
   document.addEventListener("scroll", current, { passive: true });
+}
+
+// With scripts disabled the time links open the MP4 at the same offset.
+const player = document.querySelector(".player video");
+if (player) {
+  const cues = [...document.querySelectorAll("#timeline a")];
+  const current = () => [...cues].reverse().find(a => player.currentTime >= Number(a.dataset.second));
+  function highlight() {
+    const active = current();
+    for (const a of cues) {
+      if (a === active) a.setAttribute("aria-current", "step");
+      else a.removeAttribute("aria-current");
+    }
+  }
+  // Static hosts may send 200 for a Range request. For explicit time jumps,
+  // make the small recording locally seekable even on those connections.
+  let localClip;
+  async function loadClip() {
+    const response = await fetch(player.src);
+    if (!response.ok) throw new Error("Recording unavailable");
+    const url = URL.createObjectURL(await response.blob());
+    player.src = url;
+    player.preload = "auto";
+    await new Promise((resolve, reject) => {
+      player.addEventListener("loadedmetadata", resolve, { once: true });
+      player.addEventListener("error", reject, { once: true });
+    });
+  }
+  async function seek(a, play) {
+    const offset = Number(a.dataset.second);
+    const rect = player.getBoundingClientRect();
+    if (rect.y < 0 || rect.bottom > innerHeight)
+      player.scrollIntoView({ block: "center" });
+    try {
+      if (offset && (!player.seekable.length || player.seekable.end(0) < offset))
+        localClip ??= loadClip();
+      if (localClip) await localClip;
+      player.currentTime = offset;
+      if (play) await player.play();
+    } catch {
+      if (!localClip || !player.src.startsWith("blob:")) localClip = null;
+      player.focus();
+    }
+  }
+  for (const a of cues) {
+    a.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      seek(a, true);
+    });
+  }
+  player.addEventListener("timeupdate", highlight);
+  highlight();
+  function restore() {
+    const cue = cues.find(a => "#" + a.parentElement.id === location.hash);
+    if (cue) seek(cue, false);
+  }
+  window.addEventListener("hashchange", restore);
+  window.addEventListener("load", restore);
 }

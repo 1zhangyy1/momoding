@@ -9,7 +9,7 @@ const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
   (match) => match[1],
 );
 const dated = [...sitemap.matchAll(
-  /<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g,
+  /<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>(?:<video:video>.*?<\/video:video>)?<\/url>/g,
 )];
 assert.deepEqual(dated.map((entry) => entry[1]), locations, "Missing sitemap date");
 for (const [, loc, date] of dated) {
@@ -96,6 +96,19 @@ for (const language of ["", "en/"]) {
     assert.equal((html.match(/id="demo"/g) || []).length, 1);
     assert(readme.includes(host + "/" + language + page + "#demo"));
   }
+  const watch = host + "/" + language + "android-widget-demo/";
+  assert(pages.has(watch) && readme.includes(watch));
+  const film = load(language + "android-widget-demo/index.html");
+  const video = JSON.parse(film.match(/application\/ld\+json">(.+?)<\/script>/)[1])["@graph"][0];
+  assert.equal(video["@type"], "VideoObject");
+  assert.equal(video.contentUrl, host + "/kyoto.mp4");
+  assert.equal(video.thumbnailUrl, host + "/kyoto-widget.webp");
+  assert.equal(video.duration, "PT12S");
+  assert(film.includes('<video ') && film.includes('controls playsinline'));
+  const entry = sitemap.split("<loc>" + watch + "</loc>")[1].split("</url>")[0];
+  for (const value of [video.contentUrl, video.thumbnailUrl, video.uploadDate])
+    assert(entry.includes(">" + value + "<"));
+  assert(home.includes('href="' + new URL(watch).pathname + '"'));
   const keys = [...home.matchAll(/data-item="(\d+)"/g)].map((m) => m[1]);
   assert.deepEqual(keys, ["0", "1", "2", "0", "1", "2"]);
   assert.deepEqual(

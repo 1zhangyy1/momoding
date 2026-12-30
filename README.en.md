@@ -25,7 +25,7 @@ Each mini app has its own Bot. Ask it for changes as you use the app.</p>
 
 ## What would you like to do?
 
-Try two examples in your browser before installing. [Check off an item and watch the packing list sync](https://momoding.pages.dev/en/#demo) or [add two glasses of water and undo one](https://momoding.pages.dev/en/android-mini-app/#demo). These web examples reset on reload. [Watch the Android recording](https://momoding.pages.dev/en/android-ai-widget/).
+Try two examples in your browser before installing. [Check off an item and watch the packing list sync](https://momoding.pages.dev/en/#demo) or [add two glasses of water and undo one](https://momoding.pages.dev/en/android-mini-app/#demo). These web examples reset on reload. [Watch the Android recording](https://momoding.pages.dev/en/android-widget-demo/).
 
 | Project | What you need |
 | --- | --- |
