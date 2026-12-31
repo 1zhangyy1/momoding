@@ -4,7 +4,7 @@
 
 Pack your passport and tap it on your home screen. The next item moves up. Open the full packing list and the passport is already checked off.
 
-**Momoding** is an open-source Android AI assistant. Ask it for a mini app and an interactive home screen widget that share one list. Checking items off on the home screen requires **Android 12 or later** and a launcher that supports third-party widgets.
+**Momoding** is an open-source Android AI assistant. Ask it for a mini app and an interactive home screen widget that share one list. Checking items off on the home screen requires **Momoding 1.0.16 or later**, **Android 12 or later** and a launcher that supports third-party widgets.
 
 ## Make a packing list
 
@@ -27,12 +27,19 @@ If the card says **✓ Widget added**, check the other pages of your home screen
 
 ## Why doesn't tapping an item check it off?
 
-- **Tapping opens the app.** This is expected before Android 12. On newer devices, tap a list row. Empty space can open the app too. If the rows still do nothing, tap the pencil in the mini app and ask its Bot to “add an interactive widget.html that toggles each item when tapped.”
-- **The counts disagree.** Ask the Bot to check that both views read and write the same list in `momoding.store`. Data changes trigger a redraw. Android may delay the separate background refresh scheduled about every 30 minutes.
+**Check two versions in Settings.** Look under App info for Momoding and About phone for Android. Menu names vary.
+
+- **Momoding before 1.0.16.** On [1.0.11](https://github.com/1zhangyy1/momoding/blob/v1.0.11/src/android/app/src/main/java/app/momoding/apps/AppWidget.kt#L118-L121), tapping anywhere on the widget opens the mini app, even on Android 12. [Check the official upgrade instructions](https://momoding.pages.dev/en/download/) before changing your list.
+- **Android 11 or earlier.** Check items inside the mini app. Updating Momoding alone won't enable home screen taps.
+- **Both versions meet the requirements.** Tap a list row. Tapping empty space opens the app. If the row opens the app or you only see a count, tap the pencil in your mini app and ask its Bot for this change.
+
+> Keep my list and check marks. Add an interactive widget.html showing unpacked items. Tap a row to check it off. Use the same list in momoding.store for both views.
+
+**Test both directions.** Check one item on the widget and open the list. Uncheck that same item in the app. Once the widget refreshes, the item should reappear. If it doesn't, ask the Bot to compare the storage keys used by the two views. Data changes trigger a redraw. Android may delay the separate background refresh scheduled about every 30 minutes.
 
 ## One list in two places
 
-This was the exact prompt used for the recording. The prompt above adds more detail so you can adapt it.
+This was the exact prompt used for the recording. The first prompt in this guide gives more detail about groups and taps.
 
 > Make a Kyoto packing list app with an interactive Android widget. Forest green and lime. English only.
 
