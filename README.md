@@ -23,6 +23,8 @@ Momoding 是开源的安卓个人 AI 助手。你可以让它设提醒、查资�
   <a href="https://github.com/1zhangyy1/momoding/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/1zhangyy1/momoding?style=social" /></a>
 </p>
 
+**Build a mini app in chat on Android.** [Try the water tracker](https://momoding.pages.dev/en/android-mini-app/#demo) in your browser. Log 350 ml, switch to a 250 ml glass and add it. The total should be 600 ml. [Build it with Momoding](docs/guides/android-mini-app.en.md) and run it inside the assistant.
+
 ## 你想用 Momoding 做什么？
 
 不用安装，先试两个网页示例。[勾一下行李，看桌面和清单同步](https://momoding.pages.dev/#demo)，或[记两杯水，再撤销一杯](https://momoding.pages.dev/android-mini-app/#demo)。刷新后示例会重置。[看安卓操作实录](https://momoding.pages.dev/android-widget-demo/)。
