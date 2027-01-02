@@ -71,6 +71,8 @@ for (const file of [
   "site.js",
   "share-en.jpg",
   "share-zh.jpg",
+  "share-water-en.jpg",
+  "share-water-zh.jpg",
   "kyoto-hills.webp",
   "kyoto.mp4",
   "_headers",
@@ -140,7 +142,6 @@ for (const en of [false, true]) {
   ];
   short.push(t("下载与安装", "Download and setup"));
   const setup = url(en, "download");
-  const preview = base + t("/share-zh.jpg", "/share-en.jpg");
   const logo = `<a class="brand" href="${home}"><img src="/logo.webp" width="30" height="39" alt="">Momoding</a>`;
   const download = `<a class="button" href="${apk}">${down}${t("下载 Android APK", "Download APK")}</a>`;
   const installer = `<div class="setup"><a href="${setup}">${t("安装说明与版本校验", "Setup and checksums")}</a> · <a href="${mirror}">${t("国内下载（Gitee）", "Gitee mirror")}</a></div>`;
@@ -257,6 +258,11 @@ for (const en of [false, true]) {
     const path = url(en, page),
       canonical = base + path;
     const isVideo = page === recordingPath;
+    const isWater = page === "android-mini-app";
+    const preview = base + (isWater ? "/share-water-" : "/share-") + t("zh.jpg", "en.jpg");
+    const previewAlt = isWater
+      ? t("Momoding 喝水计数器网页示例，两杯共 600 毫升。", "Momoding water tracker web demo showing two glasses totaling 600 ml.")
+      : t("Momoding 安卓个人 AI 助手", "Momoding Android AI assistant");
     urls.push({ canonical, modified: lastModified[path], video: isVideo ? film.schema : null });
     const isDownload = page === "download";
     const isGuide = i > 0 && !isDownload && !isVideo;
@@ -327,7 +333,7 @@ for (const en of [false, true]) {
             `<link rel="alternate" hreflang="${lang}" href="${base + url(isEN, page)}">`,
         )
         .join("")}
-${isVideo ? `<meta property="og:video" content="${film.schema.contentUrl}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1080"><meta property="og:video:height" content="2400">` : ""}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc[i]}"><meta property="og:site_name" content="Momoding"><meta property="og:type" content="${isVideo ? "video.other" : isGuide ? "article" : "website"}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${preview}"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}"><meta property="og:image:alt" content="${t("Momoding 安卓个人 AI 助手", "Momoding Android AI assistant")}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${preview}">
+${isVideo ? `<meta property="og:video" content="${film.schema.contentUrl}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1080"><meta property="og:video:height" content="2400">` : ""}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc[i]}"><meta property="og:site_name" content="Momoding"><meta property="og:type" content="${isVideo ? "video.other" : isGuide ? "article" : "website"}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${preview}"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:locale" content="${t("zh_CN", "en_US")}"><meta property="og:locale:alternate" content="${t("en_US", "zh_CN")}"><meta property="og:image:alt" content="${previewAlt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${preview}">${isWater ? `<meta name="twitter:image:alt" content="${previewAlt}">` : ""}
 ${i === 0 ? '<link rel="preload" as="image" href="/kyoto-hills.webp" fetchpriority="high">' : ""}<link rel="icon" href="/logo.webp"><link rel="stylesheet" href="/site.css"><script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": [schema, ...(i ? [breadcrumb] : [site])] })}</script><script src="/site.js" defer></script></head>
 <body class="${!i ? "home" : "inner"}"><a class="skip" href="#main">${t("跳到正文", "Skip to content")}</a><header><div class="wrap">${logo}<nav><a href="${home}#guides">${t("使用指南", "Guides")}</a><a class="extra" href="${home}#faq">${t("常见问题", "FAQ")}</a><a class="extra" href="${repo}">GitHub ${arrow}</a><a class="lang" href="${url(!en, page)}" lang="${en ? "zh-Hans" : "en"}">${icon("world")}${t("English", "中文")}</a><a class="nav-dl" href="${setup}">${down}${t("下载", "Download")}</a></nav></div></header>
 <main id="main">${isVideo ? film.html + `<div class="wrap film-install">${download}${installer}</div>` : isDownload ? installPage({ t, home, repo, button: download, cards, scan }) : i ? guide(page, i) : landing()}</main>${!i || i === 2 ? demo : ""}

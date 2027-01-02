@@ -128,7 +128,16 @@ for (const language of ["", "en/"]) {
     (loc) => loc.startsWith(host + "/en/") === !!language,
   )) {
     const html = load(page.slice(host.length + 1) + "index.html");
-    const image = language ? "/share-en.jpg" : "/share-zh.jpg";
+    const tracker = page.endsWith("/android-mini-app/");
+    const image = (tracker ? "/share-water-" : "/share-") + (language ? "en.jpg" : "zh.jpg");
+    assert(html.includes('name="twitter:image" content="' + host + image + '"'));
+    if (tracker) {
+      const graph = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
+      assert.equal(graph["@graph"][0].image, host + image);
+      const alt = html.match(/property="og:image:alt" content="([^"]+)"/)[1];
+      assert(alt.includes(language ? "600 ml" : "600 毫升"));
+      assert(html.includes('name="twitter:image:alt" content="' + alt + '"'));
+    }
     assert(html.includes('property="og:image" content="' + host + image + '"'));
     assert(existsSync("dist" + image));
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
